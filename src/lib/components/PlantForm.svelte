@@ -10,8 +10,9 @@
     errors?: string[]
     species: string[]
     button: string
+    savedDripMl?: string // the plant's slow drip as stored
   }
-  let { values, errors, species, button }: Props = $props()
+  let { values, errors, species, button, savedDripMl = '' }: Props = $props()
 </script>
 
 {#if errors}
@@ -74,6 +75,7 @@
     </label>
     The saucer only works if the pot has a hole in the bottom.
   </p>
+  <input type="hidden" name="savedDripMl" value={savedDripMl} />
   <fieldset>
     <legend>Slow drip</legend>
     <p>

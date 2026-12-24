@@ -3,7 +3,7 @@
 
 import { error, redirect } from '@sveltejs/kit'
 import { resolve } from '$app/paths'
-import { instructions, warning, waterMl } from '#lib/care/schedule.ts'
+import { warning, waterMl, watering } from '#lib/care/schedule.ts'
 import { diagnose, SYMPTOMS, type Soil, type Symptom } from '#lib/care/symptoms.ts'
 import { answerForm } from '#lib/server/answer.ts'
 import { getDb } from '#lib/server/db.ts'
@@ -32,7 +32,7 @@ export const load: PageServerLoad = ({ params, url }) => {
     due: plant.nextCheck !== null && plant.nextCheck <= today,
     wateredToday: plant.lastWatered === today,
     amount: waterMl(plant),
-    steps: profile && instructions(plant, profile, today),
+    watering: profile && watering(plant, profile, today),
     warning: profile && warning(plant, profile),
     history: history(db, plant.id),
     diagnosis: check(url.searchParams),

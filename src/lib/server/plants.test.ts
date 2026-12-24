@@ -15,6 +15,7 @@ import {
   getPlant,
   history,
   parsePlant,
+  readValues,
   speciesNames,
   toValues,
   updatePlant,
@@ -72,6 +73,20 @@ it('takes a slow drip only when ticked, of 10 to 2000 ml', () => {
   expect(input({ drip: false, dripMl: '100' }).dripMl).toBeNull()
   expect(input({ drip: true, dripMl: '100' }).dripMl).toBe(100)
   for (const dripMl of ['', '9', '2001', '50.5']) expect(errors({ drip: true, dripMl })).toHaveLength(1)
+})
+
+it.each([
+  ['', '', false],
+  ['100', '', true], // typed, box forgotten
+  ['150', '100', true], // changed, box not ticked
+  ['100', '100', false], // the saved amount is still there after unticking
+])('reads an unticked slow drip with "%s" ml, saved "%s", as ticked: %s', (dripMl, savedDripMl, drip) => {
+  const form = new FormData()
+  form.set('dripMl', dripMl)
+  form.set('savedDripMl', savedDripMl)
+  expect(readValues(form).drip).toBe(drip)
+  form.set('drip', 'on')
+  expect(readValues(form).drip).toBe(true)
 })
 
 it('limits names, rooms, species and height', () => {
@@ -139,6 +154,15 @@ it('starts over when the species changes', () => {
 
   updatePlant(db, id, input(), TODAY)
   expect(getPlant(db, id)).toMatchObject({ nextCheck: TODAY, ...fresh })
+})
+
+it('waits until tomorrow when the species of a plant watered today changes', () => {
+  saveProfile(db, fern, TODAY)
+  saveProfile(db, { ...fern, species: 'Testus palm' }, TODAY)
+  const id = add()
+  set(id, `lastWatered = '${TODAY}', nextCheck = '2027-01-05'`)
+  updatePlant(db, id, input({ species: 'Testus palm' }), TODAY)
+  expect(getPlant(db, id)?.nextCheck).toBe('2026-12-25')
 })
 
 it('keeps what was learned on other edits', () => {

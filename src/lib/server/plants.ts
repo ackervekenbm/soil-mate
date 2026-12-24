@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod'
+import { addDays } from '../care/dates.ts'
 import { speciesKey } from '../care/research.ts'
 import { feedDue } from '../care/schedule.ts'
 import type { Plant } from '../care/types.ts'
@@ -9,6 +10,8 @@ import type { Db } from './db.ts'
 import { getProfile } from './species.ts'
 
 const HISTORY_SIZE = 50
+export const POT_MIN_CM = 4
+export const POT_MAX_CM = 80
 
 const text = (error: string, max: number) => z.string().trim().min(1, { error }).max(max, { error })
 /** A number as typed, with a decimal point or comma. */
@@ -28,7 +31,11 @@ const plantSchema = z
     name: text('Give your plant a name of at most 60 characters.', 60),
     species: text(SPECIES, 200).regex(/\p{L}/u, { error: SPECIES }),
     room: text('Fill in the room, with at most 60 characters.', 60),
-    potCm: between(4, 80, 'Measure across the top of the pot: a number from 4 to 80 cm.'),
+    potCm: between(
+      POT_MIN_CM,
+      POT_MAX_CM,
+      `Measure across the top of the pot: a number from ${POT_MIN_CM} to ${POT_MAX_CM} cm.`,
+    ),
     material: z.enum(['plastic', 'glazed', 'terracotta'], { error: 'Choose what the pot is made of.' }),
     drainage: z.boolean(),
     light: z.enum(['low', 'medium', 'bright'], { error: 'Choose how much light the plant gets.' }),
@@ -69,6 +76,7 @@ export type PlantValues = Record<Exclude<keyof ReturnType<typeof toValues>, 'dra
 
 export function readValues(form: FormData): PlantValues {
   const field = (name: string) => String(form.get(name) ?? '')
+  const amount = field('dripMl').trim()
   return {
     name: field('name'),
     species: field('species'),
@@ -79,7 +87,8 @@ export function readValues(form: FormData): PlantValues {
     light: field('light'),
     heightCm: field('heightCm'),
     method: field('method'),
-    drip: form.has('drip'),
+    // A typed amount counts as ticked. The saved one does not, so that unticking can remove a drip.
+    drip: form.has('drip') || (amount !== '' && amount !== field('savedDripMl')),
     dripMl: field('dripMl'),
   }
 }
@@ -114,23 +123,20 @@ export function setPlant(db: Db, id: number, fields: Partial<Plant>): void {
 
 /** Adds a plant and returns its id. */
 export function addPlant(db: Db, input: PlantInput, today: string): number {
-  return db.transaction(() => {
-    const id = Number(
-      db
-        .prepare(
-          `INSERT INTO plants (name, species, room, potCm, material, drainage, light, method)
-           VALUES (@name, @species, @room, @potCm, @material, @drainage, @light, @method)`,
-        )
-        .run({ ...input, drainage: Number(input.drainage) }).lastInsertRowid,
+  const { lastInsertRowid } = db
+    .prepare(
+      `INSERT INTO plants
+         (name, species, room, potCm, material, drainage, light, heightCm, method, dripMl, lastTopWatered, nextCheck)
+       VALUES
+         (@name, @species, @room, @potCm, @material, @drainage, @light, @heightCm, @method, @dripMl, @today, @nextCheck)`,
     )
-    setPlant(db, id, {
-      heightCm: input.heightCm,
-      dripMl: input.dripMl,
-      lastTopWatered: today,
+    .run({
+      ...input,
+      drainage: Number(input.drainage),
+      today,
       nextCheck: getProfile(db, input.species) ? today : null,
     })
-    return id
-  })()
+  return Number(lastInsertRowid)
 }
 
 export function updatePlant(db: Db, id: number, input: PlantInput, today: string): void {
@@ -146,7 +152,12 @@ export function updatePlant(db: Db, id: number, input: PlantInput, today: string
             wetStreak: 0,
             dryStreak: 0,
             awaitingWater: false,
-            nextCheck: getProfile(db, input.species) ? today : null,
+            // Not again today for a plant that was just watered.
+            nextCheck: !getProfile(db, input.species)
+              ? null
+              : before.lastWatered === today
+                ? addDays(today, 1)
+                : today,
           }
     setPlant(db, id, { ...input, ...restart })
   })()

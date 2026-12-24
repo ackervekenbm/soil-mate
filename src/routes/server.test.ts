@@ -24,9 +24,9 @@ const page = async () => (await load({} as Parameters<typeof load>[0]))!
 const add = (name: string, species: string) =>
   addPlant(getDb(), parsePlant({ ...toValues(null), name, species, room: 'Hall', potCm: '15' }).data!, today)
 
-async function answer(plantId: number, a: string) {
+async function answer(plantId: number, a: string, extra: Record<string, string> = {}) {
   const body = new FormData()
-  for (const [name, value] of Object.entries({ plantId: String(plantId), checkDate: today, answer: a })) {
+  for (const [name, value] of Object.entries({ plantId: String(plantId), checkDate: today, answer: a, ...extra })) {
     body.set(name, value)
   }
   const request = new Request('http://localhost/?/answer', { method: 'POST', body })
@@ -38,21 +38,27 @@ it('asks each due plant its question, takes the answers and then names the next 
   const fred = add('Fred', 'Testus fern')
   add('Paula', 'Testus palm')
   expect(await page()).toMatchObject({
-    due: [{ plant: { name: 'Fred' }, question: fern.check, steps: null }],
+    due: [{ plant: { name: 'Fred' }, question: fern.check, watering: null }],
     waiting: 1,
     next: null,
     plants: 2,
   })
 
   expect(await answer(fred, 'dry')).toEqual({ message: null })
-  expect((await page()).due[0].steps).toContain('ml')
+  const { steps, feed, top, ml } = (await page()).due[0].watering!
+  expect(steps).toContain('ml')
 
-  expect(await answer(fred, 'watered')).toEqual({ message: expect.stringMatching(/^Fred: Watered/) })
+  const shown = { feed: String(feed), top: String(top), ml: String(ml) }
+  const handled = { message: 'Already handled. Nothing was changed.' }
+  for (const wrong of [{}, { ...shown, feed: 'yes' }, { ...shown, ml: '9' }, { ...shown, ml: '12.5' }, { ...shown, ml: '999999' }]) {
+    expect(await answer(fred, 'watered', wrong as Record<string, string>)).toEqual(handled)
+  }
+  expect(await answer(fred, 'watered', shown)).toEqual({ message: expect.stringMatching(/^Fred: Watered/) })
   const after = await page()
   expect(after.due).toEqual([])
   expect(after.next).toEqual({ name: 'Fred', date: getPlant(getDb(), fred)!.nextCheck })
 
-  expect(await answer(fred, 'watered')).toEqual({ message: 'Already handled. Nothing was changed.' })
+  expect(await answer(fred, 'watered', shown)).toEqual(handled)
 })
 
 it.each([

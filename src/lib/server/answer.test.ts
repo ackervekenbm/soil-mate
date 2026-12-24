@@ -6,12 +6,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { fern } from '#lib/care/fern.fixture.ts'
-import { instructions } from '#lib/care/schedule.ts'
+import { instructions, watering } from '#lib/care/schedule.ts'
 import type { Plant } from '#lib/care/types.ts'
 import { answer, type Answer } from './answer.ts'
 import { openDb, type Db } from './db.ts'
-import { addPlant, getPlant, history, parsePlant, toValues } from './plants.ts'
-import { saveProfile } from './species.ts'
+import { addPlant, duePlants, getPlant, history, parsePlant, toValues } from './plants.ts'
+import { getProfile, saveProfile } from './species.ts'
 
 const TODAY = '2026-12-24' // winter: the test fern is checked every 9 days and not fed
 const MAY = '2026-05-10'
@@ -36,7 +36,9 @@ function add(species = 'Testus fern') {
 }
 const set = (sql: string) => db.prepare(`UPDATE plants SET ${sql} WHERE id = ?`).run(id)
 const plant = () => getPlant(db, id) as Plant
-const give = (a: Answer, today = TODAY) => answer(db, id, plant().nextCheck!, a, today)
+/** What a page opened on `date` shows, and posts with "Watered". */
+const page = (date: string) => watering(plant(), getProfile(db, plant().species)!, date)
+const give = (a: Answer, today = TODAY, shown = page(today)) => answer(db, id, plant().nextCheck!, a, today, shown)
 const kinds = () => history(db, id).map((e) => [e.kind, e.ml])
 
 it.each(['dry', 'boneDry', 'stillWet', 'later', 'watered'] as const)('refuses %s from an old page', (a) => {
@@ -157,6 +159,58 @@ it('logs the feed when one was due', () => {
     ['fed', null],
     ['watered', 420],
   ])
+})
+
+it('records what the page said, not what is due by the time of the tap', () => {
+  saveProfile(db, { ...fern, feedFrom: 5 }, TODAY)
+  set("nextCheck = '2026-04-30'")
+  give('dry', '2026-04-30')
+  const shown = page('2026-04-30') // still out of the feeding season
+  give('watered', '2026-05-01', shown)
+  expect(plant()).toMatchObject({ lastWatered: '2026-05-01', lastFed: null })
+  expect(kinds().map(([kind]) => kind)).toEqual(['watered', 'dry'])
+})
+
+it('records no rinse that fell due after the page was opened', () => {
+  set("method = 'saucer', lastTopWatered = '2026-08-27'")
+  const shown = page('2026-12-24') // day 119
+  expect(shown.steps).toMatch(/into the saucer/)
+  set("nextCheck = '2026-12-24'")
+  give('watered', '2026-12-25', shown)
+  expect(plant().lastTopWatered).toBe('2026-08-27')
+})
+
+it('records what the page said when the profile was edited since', () => {
+  set(`nextCheck = '${MAY}'`)
+  const shown = page(MAY)
+  saveProfile(db, { ...fern, feedFrom: 6 }, MAY)
+  set("potCm = 30, method = 'saucer'")
+  give('watered', MAY, shown)
+  expect(plant()).toMatchObject({ lastFed: MAY, lastTopWatered: MAY })
+  expect(history(db, id).map((e) => e.ml)).toEqual([null, 420])
+})
+
+it('refuses watered without what the page showed', () => {
+  expect(answer(db, id, TODAY, 'watered', TODAY)).toBeNull()
+  expect(plant().lastWatered).toBeNull()
+})
+
+it('logs what the steps ask for when only the slow drip is filled', () => {
+  set('dripMl = 400')
+  expect(page(TODAY).steps).toBe('Put about 400 ml in the slow drip.')
+  give('watered')
+  expect(kinds()).toEqual([['watered', 400]])
+})
+
+it('follows a plant over several days', () => {
+  give('dry', TODAY)
+  give('later', TODAY)
+  expect(duePlants(db, TODAY)).toEqual([])
+  expect(duePlants(db, '2026-12-25')).toMatchObject([{ id, awaitingWater: true }])
+  expect(page('2026-12-25').steps).toContain('420 ml')
+  expect(give('watered', '2026-12-25')).not.toBeNull()
+  expect(duePlants(db, '2027-01-02')).toEqual([])
+  expect(duePlants(db, '2027-01-03')).toMatchObject([{ id, awaitingWater: false }])
 })
 
 it('adds a reached warning to the text', () => {

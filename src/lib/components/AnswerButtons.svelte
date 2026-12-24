@@ -3,9 +3,15 @@
 
 <script lang="ts">
   import { enhance } from '$app/forms'
+  import type { Watering } from '#lib/care/schedule.ts'
   import type { Answer } from '#lib/server/answer.ts'
 
-  let { plant, answers }: { plant: { id: number; nextCheck: string | null }; answers: Answer[] } = $props()
+  interface Props {
+    plant: { id: number; nextCheck: string | null }
+    answers: Answer[]
+    watering?: Watering | null // what the page says, posted with "Watered"
+  }
+  let { plant, answers, watering }: Props = $props()
 
   const LABELS: Record<Answer, string> = {
     dry: 'Dry',
@@ -20,6 +26,11 @@
 <form method="POST" action="?/answer#plant-{plant.id}" {@attach enhance()}>
   <input type="hidden" name="plantId" value={plant.id} />
   <input type="hidden" name="checkDate" value={plant.nextCheck} />
+  {#if watering && answers.includes('watered')}
+    <input type="hidden" name="feed" value={String(watering.feed)} />
+    <input type="hidden" name="top" value={String(watering.top)} />
+    <input type="hidden" name="ml" value={watering.ml} />
+  {/if}
   {#each answers as answer (answer)}
     <button name="answer" value={answer}>{LABELS[answer]}</button>
   {/each}

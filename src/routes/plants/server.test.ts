@@ -66,7 +66,7 @@ it('adds, shows, edits, answers and deletes a plant', async () => {
   const location = await redirect(() => add.default(event(fields)))
   const id = location.split('/').pop()!
   expect(location).toBe(`/plants/${id}`)
-  expect(await view(id)).toMatchObject({ profile: null, due: false, steps: null, diagnosis: null })
+  expect(await view(id)).toMatchObject({ profile: null, due: false, watering: null, diagnosis: null })
 
   saveProfile(getDb(), fern, localToday())
   expect(await view(id, '?symptom=droopy&soil=wet')).toMatchObject({
@@ -80,7 +80,9 @@ it('adds, shows, edits, answers and deletes a plant', async () => {
   expect(await edit.default(event({ ...fields, name: '' }, id))).toMatchObject({ status: 400 })
   expect(getPlant(getDb(), Number(id))?.name).toBe('Ferny')
 
-  const watered = { plantId: id, checkDate: localToday(), answer: 'watered' }
+  const { feed, top, ml } = (await view(id)).watering!
+  const shown = { feed: String(feed), top: String(top), ml: String(ml) }
+  const watered = { plantId: id, checkDate: localToday(), answer: 'watered', ...shown }
   expect(await detail.answer(event(watered, id))).toEqual({ message: expect.stringMatching(/^Ferny: Watered/) })
 
   expect(await redirect(() => detail.delete(event({}, id)))).toBe('/plants')

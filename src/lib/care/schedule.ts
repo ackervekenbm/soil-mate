@@ -78,8 +78,15 @@ function saucerSteps(ml: number, feed: boolean): string[] {
   return [`About ${ml} ml into the saucer${food}.`, "Wait 30 minutes, then tip out what's left."]
 }
 
-/** How to water today, one step per line. */
-export function instructions(p: Plant, s: Profile, date: string): string {
+/** What a page says about a watering, and so what "Watered" on that page records. */
+export interface Watering {
+  steps: string // one per line
+  feed: boolean
+  top: boolean
+  ml: number // all the water the steps ask for, the slow drip's included
+}
+
+export function watering(p: Plant, s: Profile, date: string): Watering {
   const total = waterMl(p)
   const feed = feedDue(p, s, date)
   const top = useTop(p, date)
@@ -89,15 +96,21 @@ export function instructions(p: Plant, s: Profile, date: string): string {
   const dripShare = byHand ? 0 : drip
   const ml = roundTo10(total - dripShare)
   // A drip holding nearly all of it gets all of it: what is left is too little to pour.
-  if (ml === 0 || dripShare >= total * DRIP_ONLY_SHARE) return `Put about ${Math.min(drip, total)} ml in the slow drip.`
+  if (ml === 0 || dripShare >= total * DRIP_ONLY_SHARE) {
+    const fill = Math.min(drip, total)
+    return { steps: `Put about ${fill} ml in the slow drip.`, feed, top, ml: fill }
+  }
   const steps = top ? topSteps(p, ml, feed) : saucerSteps(ml, feed)
   if (drip) {
     if (!byHand) steps.push(`Then fill the slow drip (${drip} ml).`)
     else if (feed) steps.push('Feeding day, so leave the slow drip empty this time.')
     else steps.push('For a good rinse, leave the slow drip empty this time.')
   }
-  return steps.join('\n')
+  return { steps: steps.join('\n'), feed, top, ml: ml + dripShare }
 }
+
+/** How to water today, one step per line. */
+export const instructions = (p: Plant, s: Profile, date: string) => watering(p, s, date).steps
 
 export function warning(p: Plant, s: Profile): string | null {
   const warnings: string[] = []

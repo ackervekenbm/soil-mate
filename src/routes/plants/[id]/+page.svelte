@@ -45,28 +45,40 @@
   <dd>{plant.lastFed ? niceDate(plant.lastFed) : 'not yet'}</dd>
 </dl>
 
-{#if data.warning}
+<!-- The answer to "still wet" already ends with the warning. -->
+{#if data.warning && !form?.message?.includes(data.warning)}
   <p style="white-space: pre-line">{data.warning}</p>
 {/if}
 
 <div id="plant-{plant.id}">
+  {#if data.wateredToday}
+    <p>You watered it today.</p>
+  {/if}
   {#if data.profile && data.due}
     <h2>Check it today</h2>
-    {#if awaiting}
-      <p>Water it like this, then tap Watered:</p>
-      <p style="white-space: pre-line">{data.steps}</p>
-    {:else}
+    {#if !awaiting}
       <p>{data.profile.check}</p>
+    {:else if !data.wateredToday}
+      <p>Water it like this, then tap Watered:</p>
+      <p style="white-space: pre-line">{data.watering?.steps}</p>
     {/if}
     <AnswerButtons
       {plant}
-      answers={awaiting ? ['watered', 'stillWet', 'later'] : ['dry', 'boneDry', 'stillWet', 'later']}
+      watering={data.watering}
+      answers={!awaiting
+        ? ['dry', 'boneDry', 'stillWet', 'later']
+        : data.wateredToday
+          ? ['stillWet', 'later']
+          : ['watered', 'stillWet', 'later']}
     />
   {/if}
   {#if data.profile && !awaiting && !data.wateredToday}
     <h2>If you water it now</h2>
-    <p style="white-space: pre-line">{data.steps}</p>
-    <AnswerButtons {plant} answers={['watered']} />
+    {#if !data.due}
+      <p>Only if the soil is dry: {data.profile.check}</p>
+    {/if}
+    <p style="white-space: pre-line">{data.watering?.steps}</p>
+    <AnswerButtons {plant} watering={data.watering} answers={['watered']} />
   {/if}
 </div>
 

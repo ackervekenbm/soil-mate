@@ -24,13 +24,16 @@
   <p>Feeding round: {data.round.done} of {data.round.total} done</p>
 {/if}
 
-{#each data.due as { plant, question, steps, warning } (plant.id)}
+{#each data.due as { plant, question, wateredToday, watering, warning } (plant.id)}
   <section id="plant-{plant.id}">
     <h2><a href={resolve('/plants/[id]', { id: String(plant.id) })}>{plant.name}</a> ({plant.room})</h2>
-    {#if steps}
-      <p>Water it like this, then tap Watered:</p>
-      <p style="white-space: pre-line">{steps}</p>
-    {:else}
+    {#if wateredToday}
+      <p>You watered it today.</p>
+    {/if}
+    {#if watering && !wateredToday}
+      <p>Water it like this, then tap Watered. The amount is a starting point, not an exact number.</p>
+      <p style="white-space: pre-line">{watering.steps}</p>
+    {:else if !watering}
       <p>{question}</p>
     {/if}
     {#if warning}
@@ -38,7 +41,12 @@
     {/if}
     <AnswerButtons
       {plant}
-      answers={steps ? ['watered', 'stillWet', 'later'] : ['dry', 'boneDry', 'stillWet', 'later']}
+      {watering}
+      answers={!watering
+        ? ['dry', 'boneDry', 'stillWet', 'later']
+        : wateredToday
+          ? ['stillWet', 'later']
+          : ['watered', 'stillWet', 'later']}
     />
   </section>
 {/each}
@@ -52,11 +60,6 @@
 
 {#if !data.plants}
   <p>No plants yet. <a href={resolve('/plants/new')}>Add your first plant</a></p>
-{:else if !data.due.length}
-  <p>
-    Nothing to check today. Enjoy your plants!
-    {#if data.next}
-      Next up: {data.next.name}, on {niceDate(data.next.date)}.
-    {/if}
-  </p>
+{:else if data.next}
+  <p>Nothing to check today. Enjoy your plants! Next up: {data.next.name}, on {niceDate(data.next.date)}.</p>
 {/if}
