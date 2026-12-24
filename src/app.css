@@ -178,8 +178,7 @@ ul.notice {
 /* Buttons, and links that look like one */
 button,
 .button {
-  display: inline-grid;
-  place-content: center;
+  display: inline-block;
   min-height: 3rem;
   padding: 0.6rem 1.2rem;
   border: 2px solid var(--line);
@@ -192,6 +191,11 @@ button,
   overflow-wrap: anywhere;
   cursor: pointer;
   touch-action: manipulation;
+}
+/* A link does not centre its text in its height, as a button does. */
+.button {
+  display: inline-grid;
+  place-content: center;
 }
 button.main,
 .button.main {

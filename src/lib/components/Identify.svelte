@@ -65,6 +65,9 @@
 </div>
 
 <style>
+  p button {
+    margin-bottom: 0.5rem;
+  }
   ul {
     display: grid;
     gap: 0.6rem;
