@@ -47,7 +47,9 @@ function live(profile: Profile, potCm: number, owner: (typeof owners)[number]) {
   const values = { ...toValues(null), name: 'Sim', species: profile.species, room: 'Hall', potCm: String(potCm) }
   const id = addPlant(db, parsePlant(values).data!, START)
   const plant = () => getPlant(db, id)!
-  let dried = 0 // 0 just watered, 1 the day the soil check first says "clearly dry"
+  // 0 just watered, 1 the day the soil check first says "clearly dry". Only one owner's new plant is freshly watered.
+  let dried = owner === 'just watered it' ? 0 : 1
+  let wetBeforeFirst = 0 // "still wet" while the app knows of no watering
   let asked = START // the last day the owner looked
   let finds = 0
   let longest = 0
@@ -76,6 +78,7 @@ function live(profile: Profile, potCm: number, owner: (typeof owners)[number]) {
       continue // the soil was not looked at today; a next check in the past comes up tomorrow
     }
     if (dried < WET_BELOW) {
+      if (plant().lastWatered === null) wetBeforeFirst++
       expect(answer(db, id, nextCheck!, 'stillWet', day)).not.toBeNull()
     } else {
       expect(answer(db, id, nextCheck!, dried < BONE_DRY_FROM ? 'dry' : 'boneDry', day)).not.toBeNull()
@@ -89,7 +92,7 @@ function live(profile: Profile, potCm: number, owner: (typeof owners)[number]) {
     lowest = Math.min(lowest, plant().learned)
     highest = Math.max(highest, plant().learned)
   }
-  return { longest, lowest, highest, unasked, recovered }
+  return { longest, lowest, highest, unasked, recovered, wetBeforeFirst }
 }
 
 const runs = species.flatMap((profile) =>
@@ -100,11 +103,12 @@ it.each(runs)('keeps the %s in a %i cm pot right for a year, owner: %s', (_, pot
   // One commit per year instead of one per answer.
   const result = db.transaction(() => live(profile, potCm, owner))()
   expect(result.unasked).toBe(0)
-  // No longer between two looks than the winter interval of this pot, plus however late the owner is.
-  const slowest = Math.ceil(profile.winterDays * Math.sqrt(potCm / 15))
-  expect(result.longest).toBeLessThanOrEqual(slowest + (owner === 'always late' ? LATE_DAYS : 0) + 2)
   // The profile is right, so there is next to nothing to learn.
   expect(result.lowest).toBeGreaterThanOrEqual(0.85)
   expect(result.highest).toBeLessThanOrEqual(1.15)
+  // No longer between two looks than the winter interval of this pot, plus however late the owner is.
+  const slowest = Math.ceil(profile.winterDays * Math.sqrt(potCm / 15))
+  expect(result.longest).toBeLessThanOrEqual(slowest + (owner === 'always late' ? LATE_DAYS : 0) + 2)
   if (owner === 'forgets Watered') expect(result.recovered).toBeGreaterThan(0)
+  if (owner === 'just watered it') expect(result.wetBeforeFirst).toBeGreaterThan(0)
 })

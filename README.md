@@ -115,7 +115,7 @@ works over HTTPS or on `localhost`; elsewhere, select the text and copy it.
 - **Still wet**: don't water. **Later**: it asks again tomorrow.
 - **Undo** takes back your latest answer of the day (not **Later**), on Today or on the plant's page. Editing the plant or its species ends that.
 - Three times still wet, or twice bone dry, and it tells you what to check.
-- It only learns from answers that say something: not before the first watering it knows of, and not from a bone dry that you checked late.
+- It only learns from answers that say something: not before the first watering it knows of, and not from a bone dry found long after the last watering it knows of.
 - When a watering gets plant food, the steps say so: half the dose on the label. Through the saucer, half goes in as plain water first. A slow drip stays empty that day.
 - After bone dry soil, water by hand even if your slow drip could hold it all, and give the drip what is left.
 - Correcting a species or moving a plant to another pot can bring its next check forward.

@@ -84,7 +84,7 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): { tex
       })
       log(db, p.id, today, given.a)
       const found = tooLate
-        ? "You checked this one late, so I won't change its schedule. That's fine."
+        ? "It's been a while since the last watering I know of, so I won't change the schedule. That's fine."
         : teaches
           ? "Bone dry. I'll check a bit sooner next time."
           : bone

@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { isHttpError, isRedirect } from '@sveltejs/kit'
-import { afterAll, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import { fern } from '#lib/care/fern.fixture.ts'
 import { getDb } from '#lib/server/db.ts'
 import { localToday } from '#lib/server/env.ts'
@@ -15,8 +15,12 @@ import { actions as detail, load as show } from './[id]/+page.server.ts'
 import { actions as edit } from './[id]/edit/+page.server.ts'
 import { actions as add } from './new/+page.server.ts'
 
-const dir = mkdtempSync(join(tmpdir(), 'soil-mate-'))
-vi.stubEnv('DATA_DIR', dir)
+// In a hook: with every test filtered out, no afterAll would run to remove a folder made here.
+let dir: string
+beforeAll(() => {
+  dir = mkdtempSync(join(tmpdir(), 'soil-mate-'))
+  vi.stubEnv('DATA_DIR', dir)
+})
 afterAll(() => {
   getDb().close()
   rmSync(dir, { recursive: true, force: true })

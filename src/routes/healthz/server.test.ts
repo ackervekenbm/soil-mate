@@ -4,12 +4,16 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import { getDb } from '#lib/server/db.ts'
 import { GET } from './+server.ts'
 
-const dir = mkdtempSync(join(tmpdir(), 'soil-mate-'))
-vi.stubEnv('DATA_DIR', dir)
+// In a hook: with every test filtered out, no afterAll would run to remove a folder made here.
+let dir: string
+beforeAll(() => {
+  dir = mkdtempSync(join(tmpdir(), 'soil-mate-'))
+  vi.stubEnv('DATA_DIR', dir)
+})
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
 const status = async () => (await GET({} as Parameters<typeof GET>[0])).status

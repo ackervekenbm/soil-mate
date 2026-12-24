@@ -282,8 +282,8 @@ it.each([
   set(`lastWatered = '${lastWatered}', wetStreak = 1`)
   const result = give('boneDry')!
   expect(plant()).toMatchObject({ learned, dryStreak, wetStreak: 0, dryOn: TODAY })
-  if (dryStreak) expect(result.note).not.toMatch(/late/)
-  else expect(result.note).toMatch(/checked this one late.*That's fine/)
+  if (dryStreak) expect(result.note).not.toMatch(/a while/)
+  else expect(result.note).toMatch(/a while since the last watering I know of.*That's fine/)
 })
 
 it('does not call a day or two late on a short interval', () => {

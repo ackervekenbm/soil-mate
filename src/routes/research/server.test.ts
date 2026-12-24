@@ -10,8 +10,12 @@ import { getDb } from '#lib/server/db.ts'
 import { getProfile } from '#lib/server/species.ts'
 import { actions } from './+page.server.ts'
 
-const dir = mkdtempSync(join(tmpdir(), 'soil-mate-'))
-vi.stubEnv('DATA_DIR', dir)
+// In a hook: with every test filtered out, no afterAll would run to remove a folder made here.
+let dir: string
+beforeAll(() => {
+  dir = mkdtempSync(join(tmpdir(), 'soil-mate-'))
+  vi.stubEnv('DATA_DIR', dir)
+})
 beforeAll(() => {
   const add = getDb().prepare(
     `INSERT INTO plants (name, species, room, potCm, material, drainage, light, method)
