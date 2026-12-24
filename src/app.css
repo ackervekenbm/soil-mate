@@ -1,0 +1,311 @@
+/* Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+   SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The look follows the logo: ink outlines that wobble as if drawn by hand, on leaf green.
+   The bar at the bottom is the soil: the pages are seeds in it, and the one you are on sprouted. */
+:root {
+  color-scheme: light;
+  --ground: #eef4e0;
+  --card: #fffef8;
+  --ink: #2b2118;
+  --quiet: #5d5143;
+  --line: #2b2118;
+  --link: #2a6530;
+  --leaf: #2f7036;
+  --on-leaf: #ffffff;
+  --sun: #ffd35c;
+  --on-sun: #2b2118;
+  --dry: #f8dcae;
+  --bone-dry: #f0b595;
+  --wet: #bfe0f2;
+  --later: #e8e6da;
+  --alert: #fbdad0;
+  --danger: #a32c17;
+  --soil: #3b2a1e;
+  --on-soil: #f6ead6;
+  --shadow: #2b211826;
+  --wobble: 1.1rem 0.6rem 1.3rem 0.7rem / 0.7rem 1.3rem 0.6rem 1.1rem;
+  --bar: 4.25rem;
+  --rounded: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', Nunito, Quicksand, system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #1a1510;
+    --card: #2a221a;
+    --ink: #f5ecdb;
+    --quiet: #c6b9a3;
+    --line: #8d7c66;
+    --link: #a9d68c;
+    --leaf: #a4d285;
+    --on-leaf: #16210f;
+    --dry: #6b4a1d;
+    --bone-dry: #7d3a20;
+    --wet: #1d4f6b;
+    --later: #433a2f;
+    --alert: #5c2618;
+    --danger: #ffab95;
+    --soil: #0e0a07;
+    --shadow: #00000059;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Keeps a focused field or an anchor clear of the bottom bar. */
+  scroll-padding: 1rem 0 calc(var(--bar) + env(safe-area-inset-bottom) + 1rem);
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font:
+    1.0625rem/1.5 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--rounded);
+  line-height: 1.2;
+}
+h1 {
+  font-size: 2rem;
+}
+h2 {
+  font-size: 1.35rem;
+}
+h3 {
+  font-size: 1.15rem;
+}
+p,
+ul,
+dl {
+  margin: 0 0 1rem;
+}
+ul {
+  padding-left: 1.25rem;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+/* A link that stands by itself, not in a sentence: large enough to tap */
+.alone {
+  display: inline-flex;
+  min-width: 2.75rem;
+  padding: 0.7rem 0;
+}
+:is(dd, p) > .alone {
+  margin: -0.5rem 0;
+}
+
+dt {
+  color: var(--quiet);
+  font-size: 0.95rem;
+}
+dd {
+  margin: 0 0 0.75rem;
+}
+dd ul {
+  margin: 0;
+}
+dl > dd:last-child {
+  margin-bottom: 0;
+}
+
+/* Forms and reading matter, on a wide screen */
+.narrow {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+/* Cards */
+.card {
+  margin: 0 0 1.25rem;
+  padding: 1.1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--wobble);
+  background: var(--card);
+  box-shadow: 3px 4px 0 var(--shadow);
+}
+.card > :last-child,
+.card form:last-child > :last-child,
+.notice > :last-child {
+  margin-bottom: 0;
+}
+
+/* What the app has to say: an answer, or something to put right. */
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--wobble);
+  background: var(--sun);
+  color: var(--on-sun);
+}
+.notice.alert {
+  background: var(--alert);
+  color: var(--ink);
+}
+ul.notice {
+  padding-left: 2.25rem;
+}
+.notice a {
+  color: inherit;
+}
+.notice :focus-visible {
+  outline-color: currentColor;
+}
+/* The outline lies outside the button, on the notice. */
+.notice button:focus-visible {
+  outline-color: var(--on-sun);
+}
+/* The soil check, read at arm's length */
+.question {
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.lines {
+  white-space: pre-line;
+}
+.quiet {
+  color: var(--quiet);
+}
+
+/* Buttons, and links that look like one */
+button,
+.button {
+  display: inline-block;
+  min-height: 3rem;
+  padding: 0.6rem 1.2rem;
+  border: 2px solid var(--line);
+  border-radius: var(--wobble);
+  background: var(--card);
+  color: var(--ink);
+  font: 700 1.0625rem/1.4 var(--rounded);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* A link does not centre its text in its height, as a button does. */
+.button {
+  display: inline-grid;
+  place-content: center;
+}
+button.main,
+.button.main {
+  background: var(--leaf);
+  color: var(--on-leaf);
+}
+button.danger {
+  color: var(--danger);
+}
+button:active {
+  translate: 1px 2px;
+}
+button:disabled {
+  border-style: dashed;
+  color: var(--quiet);
+  cursor: not-allowed;
+}
+
+/* Forms: the label above its field, the hint below it */
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+label:has([type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+}
+form p {
+  color: var(--quiet);
+  font-size: 0.95rem;
+}
+form label {
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+  font-size: 1.0625rem;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.55rem 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+textarea {
+  display: block;
+  resize: vertical;
+}
+[type='checkbox'] {
+  flex: none;
+  width: 1.6rem;
+  min-height: 0;
+  height: 1.6rem;
+  margin: 0;
+  accent-color: var(--leaf);
+}
+[type='file'] {
+  padding: 0.4rem;
+  border-style: dashed;
+}
+::file-selector-button {
+  min-height: 2.75rem;
+  margin-right: 0.8rem;
+  padding: 0 1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--later);
+  color: var(--ink);
+  font: 700 1rem var(--rounded);
+  cursor: pointer;
+}
+fieldset {
+  min-width: 0;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.7rem;
+}
+legend {
+  padding: 0 0.4rem;
+  font-weight: 700;
+}
+summary {
+  display: list-item;
+  padding: 0.6rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}

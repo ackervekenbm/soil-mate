@@ -1,0 +1,124 @@
+[
+  {
+    "species": "Monstera deliciosa",
+    "commonName": "Swiss cheese plant",
+    "check": "Is the top 5 cm of soil dry?",
+    "summerDays": 7,
+    "winterDays": 12,
+    "light": "A bright spot near a window, mostly out of direct sun.",
+    "feedDays": 14,
+    "feedFrom": 4,
+    "feedTo": 9,
+    "dripOk": true,
+    "tips": "Water well, then never leave the pot standing in water. Water less in winter. Get it used to a brighter spot slowly, or the leaves burn.",
+    "overwatered": [
+      "Old and new leaves turn yellow together",
+      "Wilting although the soil is wet",
+      "Soft brown or black roots",
+      "Rotting stem at soil level"
+    ],
+    "underwatered": [
+      "Wilted leaves",
+      "Brown, crispy leaf edges",
+      "Oldest leaves turn yellow and fall first"
+    ],
+    "sources": [
+      {
+        "title": "Penn State Extension: Monsteras as houseplants",
+        "url": "https://extension.psu.edu/monstera-as-a-houseplant"
+      },
+      {
+        "title": "UConn Home and Garden Education: Monstera deliciosa",
+        "url": "https://homegarden.cahnr.uconn.edu/factsheets/monstera/"
+      },
+      {
+        "title": "Wisconsin Horticulture: Swiss-cheese plant",
+        "url": "https://hort.extension.wisc.edu/articles/monstera-deliciosa/"
+      },
+      {
+        "title": "RHS: How to help a poorly houseplant",
+        "url": "https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant"
+      }
+    ]
+  },
+  {
+    "species": "Dracaena trifasciata",
+    "commonName": "Snake plant",
+    "check": "Is the soil dry all the way down?",
+    "summerDays": 14,
+    "winterDays": 30,
+    "light": "Bright light without harsh midday sun; it also copes with a darker corner.",
+    "feedDays": 30,
+    "feedFrom": 4,
+    "feedTo": 9,
+    "dripOk": false,
+    "tips": "When in doubt, wait. Use a pot with a drainage hole and pour water on the soil, not into the middle of the leaves.",
+    "overwatered": [
+      "Soft, mushy leaves or stems",
+      "Yellow leaves while the soil is wet",
+      "The whole plant leans or flops over",
+      "Rotting roots"
+    ],
+    "underwatered": [
+      "Wrinkled leaves",
+      "Leaves turn yellow, shrivel and go brown"
+    ],
+    "sources": [
+      {
+        "title": "RHS: How to grow sansevierias",
+        "url": "https://www.rhs.org.uk/plants/sansevieria/growing-guide"
+      },
+      {
+        "title": "NC State Extension: Dracaena trifasciata",
+        "url": "https://plants.ces.ncsu.edu/plants/all/dracaena-trifasciata/"
+      },
+      {
+        "title": "Penn State Extension: Snake plants as houseplants",
+        "url": "https://extension.psu.edu/snake-plants-as-houseplants"
+      },
+      {
+        "title": "Clemson HGIC: Exciting houseplant selections for beginners",
+        "url": "https://hgic.clemson.edu/exciting-houseplant-selections-for-beginners/"
+      },
+      {
+        "title": "Iowa State Extension: Common problems and issues of succulents",
+        "url": "https://yardandgarden.extension.iastate.edu/how-to/common-problems-and-issues-succulents"
+      }
+    ]
+  },
+  {
+    "species": "Phalaenopsis",
+    "commonName": "Moth orchid",
+    "check": "Are the roots silvery and the bark nearly dry?",
+    "summerDays": 7,
+    "winterDays": 10,
+    "light": "An east or west window: bright, but out of the summer sun.",
+    "feedDays": 30,
+    "feedFrom": 3,
+    "feedTo": 10,
+    "dripOk": false,
+    "tips": "Soak the bark, then let all the water drain away. Keep water out of the centre of the leaves. Do not cut off healthy roots that grow outside the pot.",
+    "overwatered": [
+      "Brown, mushy or hollow roots",
+      "Roots rotting in wet bark"
+    ],
+    "underwatered": [
+      "Wrinkled leaves",
+      "Brown, shrivelled roots"
+    ],
+    "sources": [
+      {
+        "title": "RHS: How to grow moth orchids",
+        "url": "https://www.rhs.org.uk/plants/phalaenopsis/growing-guide"
+      },
+      {
+        "title": "Clemson HGIC: Orchids",
+        "url": "https://hgic.clemson.edu/factsheet/orchids/"
+      },
+      {
+        "title": "University of Maryland Extension: Care of Phalaenopsis orchids",
+        "url": "https://www.extension.umd.edu/resource/care-phalaenopsis-orchids-moth-orchids"
+      }
+    ]
+  }
+]

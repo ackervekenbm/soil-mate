@@ -1,0 +1,41 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    assignees:
+      - ackervekenbm
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm:
+        patterns:
+          - '*'
+    ignore:
+      # TypeScript majors can outrun typescript-eslint's peer range and leave
+      # the weekly group uninstallable: it stops below 6.1, so TypeScript 7 does
+      # not install yet. Block only the major, and revisit when typescript-eslint
+      # supports it.
+      - dependency-name: 'typescript'
+        update-types:
+          - 'version-update:semver-major'
+  - package-ecosystem: github-actions
+    directory: /
+    assignees:
+      - ackervekenbm
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  # The Dockerfile's base image is pinned by digest; this keeps it patched.
+  # Majors (Node 24) are a deliberate move, not a weekly bump.
+  - package-ecosystem: docker
+    directory: /
+    assignees:
+      - ackervekenbm
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: 'node'
+        update-types:
+          - 'version-update:semver-major'

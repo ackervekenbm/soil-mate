@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- The README banner (docs/banner.png). Rendered by scripts/banner.mjs at
+     860x300 CSS px, 2x. The app's light colours; the plant in the card is made up. -->
+<html lang="en">
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=block" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 860px; height: 300px; font-family: Nunito, system-ui, sans-serif; color: #2b2118; }
+  .banner {
+    width: 860px; height: 300px; border-radius: 24px; overflow: hidden;
+    background: #eef4e0;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 48px 0 48px;
+  }
+  .brand { display: flex; flex-direction: column; gap: 22px; }
+  .name { display: flex; align-items: center; gap: 18px; }
+  .name img { width: 96px; height: 96px; }
+  .name h1 { font-size: 56px; font-weight: 800; letter-spacing: -1px; white-space: nowrap; }
+  .tag { font-size: 22px; line-height: 1.45; color: #5d5143; max-width: 420px; }
+  .tag b { color: #2b2118; }
+
+  .card {
+    width: 300px; background: #fffef8; border: 2px solid #2b2118; padding: 18px;
+    border-radius: 18px 10px 21px 11px / 11px 21px 10px 18px; box-shadow: 3px 4px 0 #2b211826;
+  }
+  .card h2 { font-size: 24px; font-weight: 800; }
+  .card .room { font-size: 14px; color: #5d5143; }
+  .question { font-size: 20px; font-weight: 700; line-height: 1.3; margin: 12px 0 14px; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .answers span {
+    border: 2px solid #2b2118; border-radius: 16px 9px 18px 10px / 10px 18px 9px 16px; box-shadow: 2px 3px 0 #2b211826;
+    padding: 11px 0; text-align: center; font-size: 18px; font-weight: 700;
+  }
+</style>
+<div class="banner">
+  <div class="brand">
+    <div class="name">
+      <img src="../static/favicon.svg" alt="" />
+      <h1>Soil Mate</h1>
+    </div>
+    <p class="tag"><b>Knows your houseplants.</b><br />Tells you when to check the soil,<br />and how to water and feed them.</p>
+  </div>
+  <div class="card">
+    <h2>Monty</h2>
+    <p class="room">Living room</p>
+    <p class="question">Is the top 5 cm of soil dry?</p>
+    <div class="answers">
+      <span style="background:#f8dcae">Dry</span>
+      <span style="background:#f0b595">Bone dry</span>
+      <span style="background:#bfe0f2">Still wet</span>
+      <span style="background:#e8e6da">Later</span>
+    </div>
+  </div>
+</div>
+</html>

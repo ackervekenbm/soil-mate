@@ -1,0 +1,14 @@
+node_modules
+.svelte-kit
+build
+data
+coverage
+docs
+.git
+.github
+.superpowers
+.env
+.env.*
+*.log
+.dockerignore
+*.db*
