@@ -38,3 +38,10 @@ describe('host names', () => {
     },
   )
 })
+
+it.each(['localhost', 'evil.example'])('lets no other site put a page in a frame (%s)', async (host) => {
+  const request = new Request('http://localhost/', { headers: { host } })
+  const event = { request } as Parameters<typeof handle>[0]['event']
+  const response = await handle({ event, resolve: async () => new Response('ok') })
+  expect(response.headers.get('x-frame-options')).toBe('DENY')
+})

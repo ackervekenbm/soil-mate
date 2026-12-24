@@ -14,9 +14,11 @@ export const init: ServerInit = () => {
   process.on('sveltekit:shutdown', () => void stopDigest().then(() => db.close()))
 }
 
-export const handle: Handle = ({ event, resolve }) => {
-  if (!isAllowedHost(event.request.headers.get('host') ?? '', env('ORIGIN', ''))) {
-    return new Response('Unknown host name. Set ORIGIN to the address you open Soil Mate with.', { status: 403 })
-  }
-  return resolve(event)
+export const handle: Handle = async ({ event, resolve }) => {
+  const response = isAllowedHost(event.request.headers.get('host') ?? '', env('ORIGIN', ''))
+    ? await resolve(event)
+    : new Response('Unknown host name. Set ORIGIN to the address you open Soil Mate with.', { status: 403 })
+  // No other site may show these pages in a frame and have its visitor tap buttons in them.
+  response.headers.set('x-frame-options', 'DENY')
+  return response
 }
