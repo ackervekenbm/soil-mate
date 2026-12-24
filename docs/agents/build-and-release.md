@@ -26,7 +26,12 @@ npm start            # node build (PORT, HOST, ORIGIN, DATA_DIR, TZ, PLANTNET_AP
                      #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, REMINDER_HOUR)
 npm run test:watch   # vitest in watch mode
 npm run lint:fix     # eslint --fix
+npm run icons        # regenerate the icons in static/ from scripts/gen-icons.mjs
 ```
+
+The logo is drawn once, in `scripts/gen-icons.mjs`; change it there and commit
+what `npm run icons` writes. `static/icons/bot-picture.png` is the Telegram
+bot's profile picture (512 px, safe to cut to a circle).
 
 `npm start` listens on port 3000 and answers `/healthz` with 200 while the
 database does. adapter-node assumes `https` unless `ORIGIN` says otherwise, so
