@@ -12,7 +12,7 @@ const EVERY_MS = 60_000
 const RETRY_MS = 10 * 60_000
 const TIMEOUT_MS = 15_000
 const MOST_NAMED = 20
-const SENT_KEY = 'digestSent' // the day of the last message Telegram accepted
+const SENT_KEY = 'digestSent' // the last day that is done: message accepted by Telegram, or nothing due
 
 export interface DigestConfig {
   token: string
@@ -64,7 +64,7 @@ async function post({ token, chatId }: DigestConfig, text: string, fetchFn: type
   return false
 }
 
-/** Sends today's message, once, from the set hour on. */
+/** Sends today's message, once, from the set hour on. A first look with nothing due is that day's look. */
 export async function sendDigest(db: Db, cfg: DigestConfig, now: Date, fetchFn: typeof fetch = fetch): Promise<void> {
   const state = memory.get(db) ?? {}
   memory.set(db, state)
@@ -73,8 +73,7 @@ export async function sendDigest(db: Db, cfg: DigestConfig, now: Date, fetchFn: 
   const stored = db.prepare('SELECT value FROM settings WHERE key = ?').pluck().get(SENT_KEY)
   if (state.sentDay === day || stored === day) return
   const text = message(db, day, cfg.origin)
-  if (!text) return
-  if (!(await post(cfg, text, fetchFn))) {
+  if (text && !(await post(cfg, text, fetchFn))) {
     state.retryAt = now.getTime() + RETRY_MS
     return
   }
@@ -94,12 +93,18 @@ export function startDigest(db: Db): () => Promise<void> {
   if (!/^\d{1,2}$/.test(hour) || Number(hour) > 23) {
     throw new Error(`REMINDER_HOUR must be a whole hour from 0 to 23, not "${hour}".`)
   }
+  const tz = env('TZ', 'Europe/Brussels')
+  try {
+    hourIn(tz, new Date())
+  } catch {
+    throw new Error(`TZ must be a time zone such as Europe/Brussels, not "${tz}".`)
+  }
   const cfg: DigestConfig = {
     token: env('TELEGRAM_BOT_TOKEN', ''),
     chatId: env('TELEGRAM_CHAT_ID', ''),
     origin: env('ORIGIN', ''),
     hour: Number(hour),
-    tz: env('TZ', 'Europe/Brussels'),
+    tz,
   }
   if (!cfg.token || !cfg.chatId) {
     console.log('No daily Telegram message: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to get one.')

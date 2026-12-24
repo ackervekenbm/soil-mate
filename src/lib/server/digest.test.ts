@@ -69,6 +69,19 @@ describe('sendDigest', () => {
     expect(fetchFn).not.toHaveBeenCalled()
   })
 
+  it('counts the day as done when the first look finds nothing due, also after a restart', async () => {
+    const fetchFn = telegram()
+    await sendDigest(db, cfg, WINTER, fetchFn)
+    add('Bought tonight')
+    await sendDigest(db, cfg, later(WINTER, 1), fetchFn)
+    db.close()
+    db = openDb(dir)
+    await sendDigest(db, cfg, later(WINTER, 2), fetchFn)
+    expect(fetchFn).not.toHaveBeenCalled()
+    await sendDigest(db, cfg, later(WINTER, 24 * 60), fetchFn)
+    expect(fetchFn).toHaveBeenCalledOnce()
+  })
+
   it('sends one plant as plain text, with the link and previews off', async () => {
     add('<b>*Fred*_</b>', '')
     const fetchFn = telegram()
@@ -186,12 +199,35 @@ describe('startDigest', () => {
     expect(() => startDigest(db)).toThrow('REMINDER_HOUR must be a whole hour from 0 to 23')
   })
 
+  it.each([TOKEN, ''])('refuses an unknown TZ, with bot token "%s"', (token) => {
+    setUp({ TZ: 'Mars/Olympus', TELEGRAM_BOT_TOKEN: token })
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    expect(() => startDigest(db)).toThrow('TZ must be a time zone such as Europe/Brussels, not "Mars/Olympus"')
+  })
+
   it.each(['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'])('logs one line and sets no timer without %s', (name) => {
     setUp({ [name]: '' })
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     startDigest(db)
     expect(log).toHaveBeenCalledOnce()
     expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('logs an unexpected error and goes on', async () => {
+    setUp()
+    add('Fred')
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const fetchFn = telegram()
+    vi.stubGlobal('fetch', fetchFn)
+    db.exec('ALTER TABLE settings RENAME TO gone')
+    const stop = startDigest(db)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(log).toHaveBeenCalledWith('The daily message failed:', expect.any(Error))
+    expect(fetchFn).not.toHaveBeenCalled()
+    db.exec('ALTER TABLE gone RENAME TO settings')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(fetchFn).toHaveBeenCalledOnce()
+    await stop()
   })
 
   it('runs every minute, never overlaps itself, and stops after the send in flight', async () => {

@@ -53,8 +53,8 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   raw error from that call, only the status number.
 - **Daily message:** `#lib/server/digest.ts`, started by `init`. A minute timer
   sends one Telegram message a day, from `REMINDER_HOUR` on; the day is stored in
-  the `settings` table once Telegram accepted it, and a failure is retried after
-  10 minutes. Plain text, no parse mode. The address holds the token: log only
+  the `settings` table once Telegram accepted it or nothing was due, and a failure
+  is retried after 10 minutes. A bad `REMINDER_HOUR` or `TZ` stops the app at start. Plain text, no parse mode. The address holds the token: log only
   the status number and Telegram's `description`.
 - Forms work without JavaScript (identification is the exception);
   `{@attach enhance()}` comes on top. Only a
