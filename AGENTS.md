@@ -19,7 +19,8 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
 - Never commit plans, specs, mockups or working screenshots.
 - **Private data:** never commit databases, photos of a real home, `.env` files,
   API keys or tokens. `.gitignore` covers `data/`, `*.db*` and `.env*`; keep it
-  that way. Tests and fixtures use made-up plants only.
+  that way. Tests and fixtures use made-up plants only
+  (`research-answers.json` holds public care facts about three species).
 
 ## Code
 
@@ -35,6 +36,10 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
 - Dates are local `YYYY-MM-DD` strings in `TZ`: routes get today's from
   `localToday()` in `#lib/server/env.ts`; add days with `addDays` from
   `#lib/care/dates.ts`.
+- **Species profiles:** pasted, approved and hand-typed ones all pass
+  `profileSchema` in `#lib/care/research.ts`. Pasted text is untrusted: keep its
+  size limits, render it as text only and link only `https://`. Species names are
+  compared with `speciesKey` (case and spacing ignored). The app never calls an AI.
 - Settings are environment variables, read with `env()` from
   `#lib/server/env.ts`: `DATA_DIR` (default `./data`), `TZ` (default
   `Europe/Brussels`), `ORIGIN` (the app's address).

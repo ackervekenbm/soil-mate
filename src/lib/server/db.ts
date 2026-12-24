@@ -9,7 +9,36 @@ import { env } from './env.ts'
 export type Db = Database.Database
 
 // Every table is created here, with CREATE TABLE IF NOT EXISTS.
-const SCHEMA = ''
+const SCHEMA = `
+  CREATE TABLE IF NOT EXISTS species (
+    name TEXT PRIMARY KEY,
+    profile TEXT NOT NULL -- a Profile as JSON
+  );
+  -- Columns are named as in the Plant interface.
+  CREATE TABLE IF NOT EXISTS plants (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    species TEXT NOT NULL,
+    room TEXT NOT NULL,
+    potCm REAL NOT NULL,
+    material TEXT NOT NULL,
+    drainage INTEGER NOT NULL,
+    light TEXT NOT NULL,
+    heightCm REAL,
+    method TEXT NOT NULL,
+    dripMl INTEGER,
+    lastTopWatered TEXT,
+    learned REAL NOT NULL DEFAULT 1,
+    nextCheck TEXT,
+    awaitingWater INTEGER NOT NULL DEFAULT 0,
+    lastWatered TEXT,
+    lastFed TEXT,
+    wetStreak INTEGER NOT NULL DEFAULT 0,
+    dryStreak INTEGER NOT NULL DEFAULT 0,
+    hasPhoto INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+`
 
 /** Opens (creating if needed) `soil-mate.db` in `dataDir`. */
 export function openDb(dataDir: string): Db {
