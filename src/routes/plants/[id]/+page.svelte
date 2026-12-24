@@ -45,7 +45,7 @@
   <div>
     <!-- The anchor of the answer forms: what they answer belongs inside it. -->
     <div id="plant-{plant.id}">
-      <Answered message={form?.message} result={form} plantId={plant.id} eventId={data.undo} />
+      <Answered message={form?.message} result={form} plantId={plant.id} eventId={form?.message ? data.undo : null} />
       <!-- The answer to "still wet" already ends with the warning. -->
       {#if data.warning && !form?.message?.includes(data.warning)}
         <p class="notice lines">{data.warning}</p>
@@ -88,6 +88,10 @@
           <Steps steps={data.watering?.steps ?? ''} />
           <AnswerButtons {plant} watering={data.watering} answers={['watered']} />
         </section>
+      {/if}
+      <!-- Without an answer to stand beside, Undo stays out of the way of the steps. -->
+      {#if !form?.message}
+        <Answered message={undefined} result={null} plantId={plant.id} eventId={data.undo} />
       {/if}
     </div>
 
