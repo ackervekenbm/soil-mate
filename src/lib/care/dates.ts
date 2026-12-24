@@ -24,3 +24,10 @@ export function niceDate(date: string): string {
   const format = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } as const
   return new Intl.DateTimeFormat('en-GB', format).format(new Date(date))
 }
+
+/** An earlier day as people say it: the weekday, with the date when it is a week ago or more. */
+export function dayName(date: string, today: string): string {
+  const more = daysBetween(date, today) < 7 ? {} : ({ day: 'numeric', month: 'long' } as const)
+  const format = { weekday: 'long', ...more, timeZone: 'UTC' } as const
+  return new Intl.DateTimeFormat('en-GB', format).format(new Date(date)).replace(',', '')
+}

@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod'
-import { addDays, niceDate } from '../care/dates.ts'
-import { instructions, intervalDays, nextCheckAfter, warning, waterMl, type Watering } from '../care/schedule.ts'
+import { addDays, dayName, daysBetween, niceDate } from '../care/dates.ts'
+import { instructions, intervalDays, nextCheckAfter, warning, waterMl, watering, type Watering } from '../care/schedule.ts'
 import type { Plant, Profile } from '../care/types.ts'
 import type { Db } from './db.ts'
 import { getPlant, POT_MAX_CM, setPlant, type Event } from './plants.ts'
 import { getProfile } from './species.ts'
 
-const ANSWERS = ['dry', 'boneDry', 'stillWet', 'later', 'watered'] as const
+const ANSWERS = ['dry', 'boneDry', 'stillWet', 'later', 'watered', 'wateredThen'] as const
 export type Answer = (typeof ANSWERS)[number]
 
 const LEARNED_MIN = 0.5
@@ -18,6 +18,9 @@ const BONE_DRY_FACTOR = 0.85
 const STILL_WET_FACTOR = 1.15
 const RECHECK_SHARE = 0.25
 const RECHECK_MIN_DAYS = 2
+// A soil check is late when it is more than this past the day it was asked for.
+const LATE_SHARE = 0.25
+const LATE_MIN_DAYS = 2
 const ML_MIN = 10
 // Rounding can put the slow drip and the rest a little over the whole amount.
 const ML_MAX = waterMl({ potCm: POT_MAX_CM, drainage: true }) + 10
@@ -38,46 +41,91 @@ function log(db: Db, id: number, date: string, kind: Event['kind'], ml: number |
   db.prepare('INSERT INTO events (plant_id, date, kind, ml) VALUES (?, ?, ?, ?)').run(id, date, kind, ml)
 }
 
-type Given = { a: Exclude<Answer, 'watered'> } | { a: 'watered'; shown: Shown }
+/** What a page shows about a plant on `today`: how to water it, or the day it was found dry and maybe watered. */
+export function careView(p: Plant, s: Profile, today: string) {
+  return {
+    watering: p.dryOn === today ? watering(p, s, today) : null,
+    missed:
+      p.dryOn !== null && p.dryOn < today
+        ? { date: p.dryOn, day: dayName(p.dryOn, today), watering: watering(p, s, p.dryOn) }
+        : null,
+  }
+}
 
-/** Applies one answer and returns what to tell the user. */
-function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): string {
+/** Whether the soil is looked at so long after the asked day that how dry it is says nothing. */
+function late(p: Plant, s: Profile, today: string): boolean {
+  if (p.lastWatered === null) return false
+  const planned = daysBetween(p.lastWatered, nextCheckAfter(p, s, p.lastWatered))
+  const over = daysBetween(p.lastWatered, today) - planned
+  return over >= LATE_MIN_DAYS && over > planned * LATE_SHARE
+}
+
+type Given =
+  | { a: Exclude<Answer, 'watered' | 'wateredThen'> }
+  | { a: 'watered' | 'wateredThen'; shown: Shown }
+
+/** Applies one answer and returns what to tell the user; `note` replaces that where the page shows the steps. */
+function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): { text: string; note?: string } {
   const update = (fields: Partial<Plant>) => setPlant(db, p.id, fields)
   switch (given.a) {
     case 'dry':
-      update({ awaitingWater: true, wetStreak: 0, dryStreak: 0 })
+    case 'boneDry': {
+      const bone = given.a === 'boneDry'
+      // Found dry before and not watered since: that find has taught its lesson already.
+      const first = p.dryOn === null
+      const tooLate = bone && first && late(p, s, today)
+      const teaches = bone && first && !tooLate && p.lastWatered !== null
+      update({
+        dryOn: today,
+        boneDry: bone,
+        ...(first && !bone && { wetStreak: 0, dryStreak: 0 }),
+        ...(first && bone && p.lastWatered !== null && { wetStreak: 0 }),
+        ...(teaches && { dryStreak: p.dryStreak + 1, learned: learn(p, BONE_DRY_FACTOR) }),
+      })
       log(db, p.id, today, given.a)
-      return instructions(p, s, today)
-    case 'boneDry':
-      update({ awaitingWater: true, wetStreak: 0, dryStreak: p.dryStreak + 1, learned: learn(p, BONE_DRY_FACTOR) })
-      log(db, p.id, today, given.a)
-      return instructions(p, s, today)
+      const found = tooLate
+        ? "You checked this one late, so I won't change its schedule. That's fine."
+        : teaches
+          ? "Bone dry. I'll check a bit sooner next time."
+          : bone
+            ? 'Bone dry.'
+            : 'Dry.'
+      const text = instructions({ ...p, dryOn: today, boneDry: bone }, s, today)
+      return { text, note: `${found} Water it as shown here, then tap Watered.` }
+    }
     case 'stillWet': {
-      const learned = learn(p, STILL_WET_FACTOR)
+      // Not before the first known watering. And wet soil that was dry days ago has been watered since.
+      const teaches = p.lastWatered !== null && !(p.dryOn !== null && p.dryOn < today)
+      const learned = teaches ? learn(p, STILL_WET_FACTOR) : p.learned
       const days = intervalDays({ ...p, learned }, s, today)
       const recheck = addDays(today, Math.max(RECHECK_MIN_DAYS, Math.round(days * RECHECK_SHARE)))
       const latest = nextCheckAfter({ ...p, learned }, s, today)
       const nextCheck = recheck < latest ? recheck : latest
-      update({ learned, wetStreak: p.wetStreak + 1, dryStreak: 0, awaitingWater: false, nextCheck })
+      update({ dryOn: null, nextCheck, ...(teaches && { learned, wetStreak: p.wetStreak + 1, dryStreak: 0 }) })
       log(db, p.id, today, given.a)
-      return `Don't water it. I'll ask again on ${niceDate(nextCheck)}.`
+      return { text: `Don't water it. I'll ask again on ${niceDate(nextCheck)}.` }
     }
     case 'later':
       update({ nextCheck: addDays(today, 1) })
-      return "Okay, I'll ask again tomorrow."
-    case 'watered': {
+      return { text: "Okay, I'll ask again tomorrow." }
+    case 'watered':
+    case 'wateredThen': {
       const { feed, top, ml } = given.shown
-      const nextCheck = nextCheckAfter(p, s, today)
+      const day = given.a === 'watered' ? today : p.dryOn!
+      const nextCheck = nextCheckAfter(p, s, day)
       update({
         nextCheck,
-        awaitingWater: false,
-        lastWatered: today,
-        ...(top && { lastTopWatered: today }),
-        ...(feed && { lastFed: today }),
+        dryOn: null,
+        lastWatered: day,
+        ...(top && { lastTopWatered: day }),
+        ...(feed && { lastFed: day }),
       })
-      log(db, p.id, today, given.a, ml)
-      if (feed) log(db, p.id, today, 'fed')
-      return `Watered. I'll ask about the soil again on ${niceDate(nextCheck)}.`
+      log(db, p.id, day, 'watered', ml)
+      if (feed) log(db, p.id, day, 'fed')
+      const done = day === today ? 'Watered.' : `Watered on ${dayName(day, today)}.`
+      const next =
+        nextCheck > today ? `I'll ask about the soil again on ${niceDate(nextCheck)}.` : 'It is due for a check now.'
+      return { text: `${done} ${next}` }
     }
   }
 }
@@ -92,32 +140,40 @@ export function answer(
   checkDate: string,
   a: Answer,
   today: string,
-  shown?: Shown, // needed for "watered"
-): { plant: Plant; text: string } | null {
+  shown?: Shown, // needed for "watered" and "wateredThen"
+  dryOn?: string, // the earlier day the page named, for "wateredThen"
+): { plant: Plant; text: string; note?: string } | null {
   return db.transaction(() => {
     const plant = getPlant(db, plantId)
     const profile = plant && getProfile(db, plant.species)
     if (!plant || !profile || plant.nextCheck !== checkDate) return null
-    if (a === 'watered') {
+    let given: Given
+    if (a === 'watered' || a === 'wateredThen') {
       if (!shown) return null
       // The next check can stay the same, so the date of the watering has to stop a second tap.
-      if (plant.lastWatered === today) return null
-    } else if (checkDate > today) return null // an early "still wet" would teach the wrong thing
-    if (plant.awaitingWater && (a === 'dry' || a === 'boneDry')) return null
+      if (a === 'watered' && plant.lastWatered === today) return null
+      if (a === 'wateredThen' && (!dryOn || dryOn !== plant.dryOn || dryOn >= today)) return null
+      given = { a, shown }
+    } else {
+      if (checkDate > today) return null // an early "still wet" would teach the wrong thing
+      if (plant.dryOn === today && (a === 'dry' || a === 'boneDry')) return null
+      given = { a }
+    }
 
-    const text = apply(db, plant, profile, a === 'watered' ? { a, shown: shown! } : { a }, today)
+    const { text, note } = apply(db, plant, profile, given, today)
     const after = getPlant(db, plantId)!
-    return { plant: after, text: [text, warning(after, profile)].filter(Boolean).join('\n') }
+    return { plant: after, text: [text, warning(after, profile)].filter(Boolean).join('\n'), note }
   })()
 }
 
 /** The `answer` form action of Today and the plant page. */
-export function answerForm(db: Db, form: FormData, today: string): { message: string | null } {
+export function answerForm(db: Db, form: FormData, today: string): { message: string; plantId: number } {
+  const plantId = Number(form.get('plantId'))
   const a = ANSWERS.find((known) => known === form.get('answer'))
   const shown = shownSchema.safeParse(Object.fromEntries(form)).data
-  const result = a && answer(db, Number(form.get('plantId')), String(form.get('checkDate')), a, today, shown)
+  const result =
+    a && answer(db, plantId, String(form.get('checkDate')), a, today, shown, String(form.get('dryOn') ?? ''))
   // Not `fail`: an enhanced form only reloads the page's data after a success.
-  if (!result) return { message: 'Already handled. Nothing was changed.' }
-  // After "dry" the page itself shows how to water.
-  return { message: a === 'dry' || a === 'boneDry' ? null : `${result.plant.name}: ${result.text}` }
+  if (!result) return { message: 'Already handled. Nothing was changed.', plantId }
+  return { message: `${result.plant.name}: ${result.note ?? result.text}`, plantId }
 }

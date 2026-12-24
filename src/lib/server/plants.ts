@@ -105,7 +105,7 @@ export function parsePlant({ drip, ...values }: PlantValues) {
 
 function toPlant(row: Record<string, unknown>): Plant {
   delete row.created_at
-  return { ...row, drainage: !!row.drainage, awaitingWater: !!row.awaitingWater, hasPhoto: !!row.hasPhoto } as Plant
+  return { ...row, drainage: !!row.drainage, boneDry: !!row.boneDry, hasPhoto: !!row.hasPhoto } as Plant
 }
 
 const select = (db: Db, rest: string, ...args: unknown[]) =>
@@ -152,7 +152,8 @@ export function updatePlant(db: Db, id: number, input: PlantInput, today: string
             learned: 1,
             wetStreak: 0,
             dryStreak: 0,
-            awaitingWater: false,
+            dryOn: null,
+            boneDry: false,
             // Not again today for a plant that was just watered.
             nextCheck: !getProfile(db, input.species)
               ? null

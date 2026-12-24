@@ -5,6 +5,8 @@
   import { enhance } from '$app/forms'
   import { resolve } from '$app/paths'
   import AnswerButtons from '#lib/components/AnswerButtons.svelte'
+  import Answered from '#lib/components/Answered.svelte'
+  import Missed from '#lib/components/Missed.svelte'
   import PhotoInput from '#lib/components/PhotoInput.svelte'
   import PlantPhoto from '#lib/components/PlantPhoto.svelte'
   import Steps from '#lib/components/Steps.svelte'
@@ -18,7 +20,7 @@
   let { data, form }: PageProps = $props()
 
   let plant = $derived(data.plant)
-  let awaiting = $derived(data.due && plant.awaitingWater)
+  let awaiting = $derived(data.due && data.dryToday)
 
   const EVENTS = {
     dry: 'Soil was dry',
@@ -43,11 +45,7 @@
   <div>
     <!-- The anchor of the answer forms: what they answer belongs inside it. -->
     <div id="plant-{plant.id}">
-      <div role="status">
-        {#if form?.message}
-          <p class="notice lines" tabindex="-1" {@attach focusOn(form)}>{form.message}</p>
-        {/if}
-      </div>
+      <Answered message={form?.message} result={form} />
       <!-- The answer to "still wet" already ends with the warning. -->
       {#if data.warning && !form?.message?.includes(data.warning)}
         <p class="notice lines">{data.warning}</p>
@@ -59,6 +57,9 @@
         <section class="card">
           <h2>Check it today</h2>
           {#if !awaiting}
+            {#if data.missed}
+              <Missed {plant} missed={data.missed} />
+            {/if}
             <p class="question">{data.profile.check}</p>
           {:else if !data.wateredToday}
             <p>Water it like this, then tap Watered:</p>
@@ -75,12 +76,15 @@
           />
         </section>
       {/if}
-      {#if data.profile && !awaiting && !data.wateredToday}
+      {#if data.missed && !data.due}
+        <section class="card">
+          <Missed {plant} missed={data.missed} />
+        </section>
+      {/if}
+      {#if data.profile && !data.due && !data.wateredToday}
         <section class="card">
           <h2>If you water it now</h2>
-          {#if !data.due}
-            <p>Only if the soil is dry: {data.profile.check}</p>
-          {/if}
+          <p>Only if the soil is dry: {data.profile.check}</p>
           <Steps steps={data.watering?.steps ?? ''} />
           <AnswerButtons {plant} watering={data.watering} answers={['watered']} />
         </section>

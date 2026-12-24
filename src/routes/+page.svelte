@@ -4,13 +4,17 @@
 <script lang="ts">
   import { asset, resolve } from '$app/paths'
   import AnswerButtons from '#lib/components/AnswerButtons.svelte'
+  import Answered from '#lib/components/Answered.svelte'
+  import Missed from '#lib/components/Missed.svelte'
   import PlantPhoto from '#lib/components/PlantPhoto.svelte'
   import Steps from '#lib/components/Steps.svelte'
-  import { focusOn } from '#lib/focusOn.ts'
   import { niceDate } from '#lib/care/dates.ts'
   import type { PageProps } from './$types'
 
   let { data, form }: PageProps = $props()
+
+  // The answer about a plant that is still listed belongs in its card, next to its steps.
+  let listed = $derived(data.due.some(({ plant }) => plant.id === form?.plantId))
 </script>
 
 <svelte:head>
@@ -19,23 +23,20 @@
 
 <h1>Today</h1>
 
-<div role="status">
-  {#if form?.message}
-    <p class="notice lines" tabindex="-1" {@attach focusOn(form)}>{form.message}</p>
-  {/if}
-</div>
+<Answered message={listed ? undefined : form?.message} result={form} />
 
 {#if data.round.done < data.round.total}
   <p class="quiet">Feeding round: {data.round.done} of {data.round.total} done</p>
 {/if}
 
 <div class="due">
-  {#each data.due as { plant, photo, question, wateredToday, watering, warning } (plant.id)}
+  {#each data.due as { plant, photo, question, wateredToday, watering, missed, warning } (plant.id)}
     <section class="card" id="plant-{plant.id}">
       <div class="who">
         <PlantPhoto id={plant.id} name={plant.name} version={photo} small />
         <h2><a href={resolve('/plants/[id]', { id: String(plant.id) })}>{plant.name}</a> <span>{plant.room}</span></h2>
       </div>
+      <Answered message={form?.plantId === plant.id ? form.message : undefined} result={form} />
       {#if wateredToday}
         <p>You watered it today.</p>
       {/if}
@@ -43,9 +44,12 @@
         <p>Water it like this, then tap Watered. The amount is a starting point, not an exact number.</p>
         <Steps steps={watering.steps} />
       {:else if !watering}
+        {#if missed}
+          <Missed {plant} {missed} />
+        {/if}
         <p class="question">{question}</p>
       {/if}
-      {#if warning}
+      {#if warning && !(form?.plantId === plant.id && form.message.includes(warning))}
         <p class="notice lines">{warning}</p>
       {/if}
       <AnswerButtons

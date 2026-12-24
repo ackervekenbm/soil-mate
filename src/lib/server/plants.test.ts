@@ -117,7 +117,8 @@ it('keeps a plant of an unknown species waiting, with its slow drip', () => {
     lastTopWatered: TODAY,
     learned: 1,
     nextCheck: null,
-    awaitingWater: false,
+    dryOn: null,
+    boneDry: false,
     lastWatered: null,
     lastFed: null,
     wetStreak: 0,
@@ -141,13 +142,13 @@ it('lists plants due today or earlier only', () => {
   expect(duePlants(db, TODAY).map((p) => p.id).sort()).toEqual([late, now])
 })
 
-const learnedState = 'learned = 1.5, wetStreak = 2, dryStreak = 1, awaitingWater = 1'
+const learnedState = 'learned = 1.5, wetStreak = 2, dryStreak = 1, dryOn = \'2026-12-24\', boneDry = 1'
 
 it('starts over when the species changes', () => {
   saveProfile(db, fern, TODAY)
   const id = add()
   set(id, `${learnedState}, nextCheck = '2027-01-05'`)
-  const fresh = { learned: 1, wetStreak: 0, dryStreak: 0, awaitingWater: false }
+  const fresh = { learned: 1, wetStreak: 0, dryStreak: 0, dryOn: null, boneDry: false }
 
   updatePlant(db, id, input({ species: 'Testus palm' }), TODAY)
   expect(getPlant(db, id)).toMatchObject({ species: 'Testus palm', nextCheck: null, ...fresh })
@@ -175,7 +176,7 @@ it('keeps what was learned on other edits', () => {
     learned: 1.5,
     wetStreak: 2,
     dryStreak: 1,
-    awaitingWater: true,
+    dryOn: TODAY,
     nextCheck: '2027-01-05',
     lastTopWatered: '2026-11-01',
   })

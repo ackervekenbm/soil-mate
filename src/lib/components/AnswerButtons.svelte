@@ -11,16 +11,18 @@
     plant: { id: number; name: string; nextCheck: string | null }
     answers: Answer[]
     watering?: Watering | null // what the page says, posted with "Watered"
+    then?: { date: string; day: string } // the earlier day that "wateredThen" is about
   }
-  let { plant, answers, watering }: Props = $props()
+  let { plant, answers, watering, then }: Props = $props()
 
-  const LABELS: Record<Answer, string> = {
+  let LABELS: Record<Answer, string> = $derived({
     dry: 'Dry',
     boneDry: 'Bone dry',
     stillWet: 'Still wet',
     later: 'Later',
     watered: 'Watered',
-  }
+    wateredThen: `Yes, I watered it on ${then?.day}`,
+  })
 
   let group = $state<HTMLElement>()
 
@@ -35,10 +37,13 @@
 <form method="POST" action="?/answer#plant-{plant.id}" {@attach enhance(() => async ({ update }) => update().then(keepFocus))}>
   <input type="hidden" name="plantId" value={plant.id} />
   <input type="hidden" name="checkDate" value={plant.nextCheck} />
-  {#if watering && answers.includes('watered')}
+  {#if watering && answers.some((a) => a === 'watered' || a === 'wateredThen')}
     <input type="hidden" name="feed" value={String(watering.feed)} />
     <input type="hidden" name="top" value={String(watering.top)} />
     <input type="hidden" name="ml" value={watering.ml} />
+  {/if}
+  {#if then}
+    <input type="hidden" name="dryOn" value={then.date} />
   {/if}
   <div role="group" aria-label={plant.name} tabindex="-1" bind:this={group}>
     {#each answers as answer (answer)}
@@ -71,7 +76,11 @@
   .later {
     background: var(--later);
   }
-  .watered {
+  form:has(.wateredThen) {
+    margin-bottom: 1.5rem;
+  }
+  .watered,
+  .wateredThen {
     grid-column: 1 / -1;
     background: var(--leaf);
     color: var(--on-leaf);

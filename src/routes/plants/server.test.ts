@@ -83,7 +83,7 @@ it('adds, shows, edits, answers and deletes a plant', async () => {
   const { feed, top, ml } = (await view(id)).watering!
   const shown = { feed: String(feed), top: String(top), ml: String(ml) }
   const watered = { plantId: id, checkDate: localToday(), answer: 'watered', ...shown }
-  expect(await detail.answer(event(watered, id))).toEqual({ message: expect.stringMatching(/^Ferny: Watered/) })
+  expect(await detail.answer(event(watered, id))).toMatchObject({ message: expect.stringMatching(/^Ferny: Watered/) })
 
   expect(await redirect(() => detail.delete(event({}, id)))).toBe('/plants')
   await expect(view(id)).rejects.toSatisfy((e) => isHttpError(e, 404))

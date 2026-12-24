@@ -5,7 +5,7 @@ import { error, fail, redirect } from '@sveltejs/kit'
 import { resolve } from '$app/paths'
 import { warning, waterMl, watering } from '#lib/care/schedule.ts'
 import { diagnose, SYMPTOMS, type Soil, type Symptom } from '#lib/care/symptoms.ts'
-import { answerForm } from '#lib/server/answer.ts'
+import { answerForm, careView } from '#lib/server/answer.ts'
 import { getDb } from '#lib/server/db.ts'
 import { localToday } from '#lib/server/env.ts'
 import { chosenPhoto, PHOTO_NOT_SAVED, photoVersion, trySavePhoto } from '#lib/server/photos.ts'
@@ -33,6 +33,8 @@ export const load: PageServerLoad = ({ params, url }) => {
     profile,
     due: plant.nextCheck !== null && plant.nextCheck <= today,
     wateredToday: plant.lastWatered === today,
+    dryToday: plant.dryOn === today,
+    missed: profile && careView(plant, profile, today).missed,
     amount: waterMl(plant),
     watering: profile && watering(plant, profile, today),
     warning: profile && warning(plant, profile),

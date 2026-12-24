@@ -23,7 +23,8 @@ const plant: Plant = {
   lastTopWatered: null,
   learned: 1,
   nextCheck: '2026-12-24',
-  awaitingWater: true,
+  dryOn: '2026-12-24',
+  boneDry: false,
   lastWatered: null,
   lastFed: null,
   wetStreak: 0,
@@ -37,7 +38,7 @@ const today = (data: object) => {
   return render(Today, { props: { data: all, form: null } as never }).body
 }
 const detail = (data: object, form: object | null = null) => {
-  const all = { plant, profile: fern, due: true, wateredToday: false, amount: 420, watering, warning: null }
+  const all = { plant, profile: fern, due: true, dryToday: true, missed: null, wateredToday: false, amount: 420, watering, warning: null }
   return render(PlantPage, { props: { data: { ...all, history: [], diagnosis: null, ...data }, form } as never }).body
 }
 const due = { plant, question: fern.check, watering, warning: null }
@@ -92,4 +93,34 @@ it('puts the answer and the warning inside the anchor that the answer form jumps
 
 it('names the plant for each group of answer buttons', () => {
   expect(today({ due: [due] })).toMatch(/role="group"[^>]*aria-label="Fred"/)
+})
+
+const missed = { date: '2026-12-22', day: 'Tuesday', watering }
+
+it('asks about an earlier dry day and shows no steps', () => {
+  const pages = [
+    today({ due: [{ ...due, watering: null, missed }] }),
+    detail({ dryToday: false, missed }),
+  ]
+  for (const body of pages) {
+    expect(body).toContain('You found it dry on Tuesday. Did you water it then?')
+    expect(body).toContain('Yes, I watered it on Tuesday')
+    expect(body).toMatch(/name="dryOn" value="2026-12-22"/)
+    expect(body).toContain(fern.check)
+    expect(body).toContain('value="boneDry"')
+    expect(body).not.toContain('Pour it.')
+  }
+})
+
+it('shows a due plant no steps before the soil was checked', () => {
+  expect(detail({ dryToday: false })).not.toContain('Pour it.')
+  expect(detail({ dryToday: false, due: false })).toContain('Pour it.')
+})
+
+it("puts the answer about a plant still on Today in that plant's card", () => {
+  const form = { message: 'Fred: Dry.', plantId: 1 }
+  const data = { due: [{ ...due, missed: null }], waiting: 0, plants: 1, next: null, round: { done: 0, total: 0 } }
+  const body = render(Today, { props: { data, form } as never }).body
+  expect(body.indexOf('Fred: Dry.')).toBeGreaterThan(body.indexOf('id="plant-1"'))
+  expect(body.split('Fred: Dry.')).toHaveLength(2)
 })

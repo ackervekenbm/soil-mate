@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, expect, it, vi } from 'vitest'
 import { fern } from '#lib/care/fern.fixture.ts'
+import { addDays } from '#lib/care/dates.ts'
 import { localToday } from '#lib/server/env.ts'
 import { getDb } from '#lib/server/db.ts'
 import { addPlant, getPlant, parsePlant, toValues } from '#lib/server/plants.ts'
@@ -44,16 +45,16 @@ it('asks each due plant its question, takes the answers and then names the next 
     plants: 2,
   })
 
-  expect(await answer(fred, 'dry')).toEqual({ message: null })
+  expect(await answer(fred, 'dry')).toMatchObject({ message: expect.stringMatching(/^Fred: Dry/), plantId: fred })
   const { steps, feed, top, ml } = (await page()).due[0].watering!
   expect(steps).toContain('ml')
 
   const shown = { feed: String(feed), top: String(top), ml: String(ml) }
-  const handled = { message: 'Already handled. Nothing was changed.' }
+  const handled = { message: 'Already handled. Nothing was changed.', plantId: fred }
   for (const wrong of [{}, { ...shown, feed: 'yes' }, { ...shown, ml: '9' }, { ...shown, ml: '12.5' }, { ...shown, ml: '999999' }]) {
     expect(await answer(fred, 'watered', wrong as Record<string, string>)).toEqual(handled)
   }
-  expect(await answer(fred, 'watered', shown)).toEqual({ message: expect.stringMatching(/^Fred: Watered/) })
+  expect(await answer(fred, 'watered', shown)).toMatchObject({ message: expect.stringMatching(/^Fred: Watered/) })
   const after = await page()
   expect(after.due).toEqual([])
   expect(after.next).toEqual({ name: 'Fred', date: getPlant(getDb(), fred)!.nextCheck })
@@ -66,5 +67,17 @@ it.each([
   ['x', 'dry'],
   ['1', 'sold'],
 ])('changes nothing for plant %s and answer %s', async (id, a) => {
-  expect(await answer(Number(id), a)).toEqual({ message: 'Already handled. Nothing was changed.' })
+  expect(await answer(Number(id), a)).toMatchObject({ message: 'Already handled. Nothing was changed.' })
+})
+
+it('asks a plant found dry on an earlier day its question, and offers that day', async () => {
+  const bo = add('Bo', 'Testus fern')
+  getDb().prepare('UPDATE plants SET dryOn = ? WHERE id = ?').run(addDays(today, -1), bo)
+  type Row = { plant: { id: number }; missed: { date: string; watering: Record<'feed' | 'top' | 'ml', unknown> } }
+  const due = ((await page()).due as Row[]).find((row) => row.plant.id === bo)!
+  expect(due).toMatchObject({ watering: null, missed: { date: addDays(today, -1) } })
+  const { feed, top, ml } = due.missed!.watering
+  const shown = { dryOn: due.missed!.date, feed: String(feed), top: String(top), ml: String(ml) }
+  expect(await answer(bo, 'wateredThen', shown)).toMatchObject({ message: expect.stringMatching(/^Bo: Watered on/) })
+  expect(getPlant(getDb(), bo)!.lastWatered).toBe(addDays(today, -1))
 })

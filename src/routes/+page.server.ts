@@ -1,8 +1,8 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { warning, watering } from '#lib/care/schedule.ts'
-import { answerForm } from '#lib/server/answer.ts'
+import { warning } from '#lib/care/schedule.ts'
+import { answerForm, careView } from '#lib/server/answer.ts'
 import { getDb } from '#lib/server/db.ts'
 import { localToday } from '#lib/server/env.ts'
 import { photoVersion } from '#lib/server/photos.ts'
@@ -20,7 +20,7 @@ export const load: PageServerLoad = () => {
       photo: photoVersion(db, plant),
       question: profile.check,
       wateredToday: plant.lastWatered === today,
-      watering: plant.awaitingWater ? watering(plant, profile, today) : null,
+      ...careView(plant, profile, today),
       warning: warning(plant, profile),
     }
   })

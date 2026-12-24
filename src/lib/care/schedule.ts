@@ -79,7 +79,8 @@ export function useTop(p: Plant, date: string): boolean {
   return p.method === 'top' || p.lastTopWatered === null || daysBetween(p.lastTopWatered, date) >= TOP_FLUSH_DAYS
 }
 
-function topSteps(p: Plant, ml: number, feed: boolean): string[] {
+// `leftover`: what the soil does not take goes into the slow drip instead of being thrown away.
+function topSteps(p: Plant, ml: number, feed: boolean, leftover: boolean): string[] {
   const steps = [
     `About ${amount(ml)} of water, poured on the soil in two slow rounds.`,
     'Round 1: pour half, then wait a few minutes.',
@@ -87,14 +88,18 @@ function topSteps(p: Plant, ml: number, feed: boolean): string[] {
       ? "Round 2: add plant food at half the label's dose to the rest, then pour it."
       : 'Round 2: pour the rest.',
     p.drainage
-      ? 'After 15 minutes, empty the saucer.'
-      : "If water stays on top, stop early, this pot can't drain.",
+      ? leftover
+        ? 'After 15 minutes, pour what is in the saucer into the slow drip.'
+        : 'After 15 minutes, empty the saucer.'
+      : leftover
+        ? 'If water stays on top, stop early and put the rest in the slow drip.'
+        : "If water stays on top, stop early, this pot can't drain.",
   ]
   if (p.method === 'saucer') steps.push('Watering from the top now and then rinses out built-up salts.')
   return steps
 }
 
-function saucerSteps(ml: number, feed: boolean): string[] {
+function saucerSteps(ml: number, feed: boolean, leftover: boolean): string[] {
   const steps = feed
     ? [
         // Food goes onto soil that is wet already, never onto dry roots.
@@ -104,7 +109,7 @@ function saucerSteps(ml: number, feed: boolean): string[] {
       ]
     : [`About ${amount(ml)} into the saucer.`]
   if (ml >= LARGE_ML) steps.push('That is more than a saucer holds at once: refill the saucer as the pot drinks.')
-  steps.push("Wait 30 minutes, then tip out what's left.")
+  steps.push(`Wait 30 minutes, then ${leftover ? "pour what's left into the slow drip" : "tip out what's left"}.`)
   return steps
 }
 
@@ -123,15 +128,21 @@ export function watering(p: Plant, s: Profile, date: string): Watering {
   const drip = s.dripOk ? (p.dripMl ?? 0) : 0
   // Food and a saucer plant's rinse both need all the water poured in by hand.
   const byHand = feed || (top && p.method === 'saucer')
-  const dripShare = byHand ? 0 : drip
-  const ml = roundTo10(total - dripShare)
+  let dripShare = byHand ? 0 : drip
+  let ml = roundTo10(total - dripShare)
   // A drip holding nearly all of it gets all of it: what is left is too little to pour.
-  if (ml === 0 || dripShare >= total * DRIP_ONLY_SHARE) {
+  const dripOnly = ml === 0 || dripShare >= total * DRIP_ONLY_SHARE
+  // But a drip is too slow for bone-dry soil: that gets the water by hand first.
+  const soak = dripOnly && p.boneDry && p.dryOn === date
+  if (soak) {
+    dripShare = 0
+    ml = total
+  } else if (dripOnly) {
     const fill = Math.min(drip, total)
     return { steps: `Put about ${amount(fill)} in the slow drip.`, feed, top, ml: fill }
   }
-  const steps = top ? topSteps(p, ml, feed) : saucerSteps(ml, feed)
-  if (drip) {
+  const steps = top ? topSteps(p, ml, feed, soak) : saucerSteps(ml, feed, soak)
+  if (drip && !soak) {
     if (!byHand) steps.push(`Then fill the slow drip (${amount(drip)}).`)
     else if (feed) steps.push('Feeding day, so leave the slow drip empty this time.')
     else steps.push('For a good rinse, leave the slow drip empty this time.')

@@ -35,7 +35,8 @@ export interface Plant {
   lastTopWatered: string | null
   learned: number
   nextCheck: string | null // null = needs research
-  awaitingWater: boolean
+  dryOn: string | null // found dry that day, and not watered since as far as the app knows
+  boneDry: boolean // how dry it was on dryOn
   lastWatered: string | null
   lastFed: string | null
   wetStreak: number

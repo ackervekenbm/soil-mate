@@ -8,7 +8,7 @@ import type { Plant, Profile } from '#lib/care/types.ts'
 const plant = (over: Partial<Plant> = {}): Plant => ({
   id: 1, name: 'Fernando', species: 'Testus plantus', room: 'Office', potCm: 15, material: 'plastic', drainage: true,
   light: 'medium', heightCm: null, method: 'top', dripMl: null, lastTopWatered: null, learned: 1, nextCheck: null,
-  awaitingWater: false, lastWatered: null, lastFed: null, wetStreak: 0, dryStreak: 0, hasPhoto: false, ...over,
+  dryOn: null, boneDry: false, lastWatered: null, lastFed: null, wetStreak: 0, dryStreak: 0, hasPhoto: false, ...over,
 })
 
 const profile = (over: Partial<Profile> = {}): Profile => ({
