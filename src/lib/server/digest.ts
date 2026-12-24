@@ -5,7 +5,7 @@ import { today } from '../care/dates.ts'
 import { feedDue } from '../care/schedule.ts'
 import type { Db } from './db.ts'
 import { env, timeZone } from './env.ts'
-import { duePlants } from './plants.ts'
+import { duePlants, listPlants } from './plants.ts'
 import { getProfile } from './species.ts'
 
 const EVERY_MS = 60_000
@@ -30,10 +30,13 @@ const hourIn = (tz: string, now: Date) =>
 
 function message(db: Db, day: string, origin: string): string | null {
   const due = duePlants(db, day).filter((plant) => plant.lastWatered !== day)
-  if (!due.length) return null
-  const lines = [due.length === 1 ? '1 plant needs a look today' : `${due.length} plants need a look today`]
+  const waiting = listPlants(db).filter((plant) => plant.nextCheck === null).length
+  if (!due.length && !waiting) return null
+  const lines: string[] = []
+  if (due.length) lines.push(due.length === 1 ? '1 plant needs a look today' : `${due.length} plants need a look today`)
   for (const { name, room } of due.slice(0, MOST_NAMED)) lines.push(room ? `• ${name} (${room})` : `• ${name}`)
   if (due.length > MOST_NAMED) lines.push(`and ${due.length - MOST_NAMED} more`)
+  if (waiting) lines.push(waiting === 1 ? '1 plant needs research first' : `${waiting} plants need research first`)
   const feeding = due.some((plant) => {
     const profile = getProfile(db, plant.species)
     return profile !== null && feedDue(plant, profile, day)

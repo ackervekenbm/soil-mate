@@ -59,14 +59,31 @@ describe('sendDigest', () => {
     expect(fetchFn).toHaveBeenCalledOnce()
   })
 
-  it('sends nothing when no plant is due, waiting for research or watered today', async () => {
-    add('Unknown', 'Hall', 'Testus mystery')
+  it('sends nothing when no plant is due or waiting, or all were watered today', async () => {
     const watered = add('Wet')
     setPlant(db, watered, { lastWatered: '2026-12-24' })
     setPlant(db, add('Later'), { nextCheck: '2026-12-25' })
     const fetchFn = telegram()
     await sendDigest(db, cfg, WINTER, fetchFn)
     expect(fetchFn).not.toHaveBeenCalled()
+  })
+
+  it('counts the plants waiting for research after the due ones', async () => {
+    add('Fred')
+    add('Unknown', 'Hall', 'Testus mystery')
+    const fetchFn = telegram()
+    await sendDigest(db, cfg, WINTER, fetchFn)
+    expect(sent(fetchFn).text).toBe(
+      '1 plant needs a look today\n• Fred (Hall)\n1 plant needs research first\nhttp://nas.local:3000',
+    )
+  })
+
+  it('sends a message for waiting plants when nothing else is due', async () => {
+    add('Unknown', 'Hall', 'Testus mystery')
+    add('Other', 'Hall', 'Testus mystery')
+    const fetchFn = telegram()
+    await sendDigest(db, cfg, WINTER, fetchFn)
+    expect(sent(fetchFn).text).toBe('2 plants need research first\nhttp://nas.local:3000')
   })
 
   it('counts the day as done when the first look finds nothing due, also after a restart', async () => {
