@@ -18,3 +18,9 @@ export function addDays(date: string, n: number): string {
 export function daysBetween(from: string, to: string): number {
   return (Date.parse(to) - Date.parse(from)) / 86_400_000 // date-only strings parse as UTC
 }
+
+/** `date` as people say it, such as "Thursday, 24 December 2026". */
+export function niceDate(date: string): string {
+  const format = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } as const
+  return new Intl.DateTimeFormat('en-GB', format).format(new Date(date))
+}

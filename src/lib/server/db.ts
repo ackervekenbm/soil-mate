@@ -38,6 +38,13 @@ const SCHEMA = `
     hasPhoto INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+  CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY,
+    plant_id INTEGER NOT NULL REFERENCES plants (id) ON DELETE CASCADE,
+    date TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    ml INTEGER -- only for a watering
+  );
 `
 
 /** Opens (creating if needed) `soil-mate.db` in `dataDir`. */

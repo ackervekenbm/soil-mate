@@ -1,0 +1,16 @@
+<!-- Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+
+<script lang="ts">
+  import PlantForm from '#lib/components/PlantForm.svelte'
+  import type { PageProps } from './$types'
+
+  let { data, form }: PageProps = $props()
+</script>
+
+<svelte:head>
+  <title>Add a plant · Soil Mate</title>
+</svelte:head>
+
+<h1>Add a plant</h1>
+<PlantForm values={form?.values ?? data.values} errors={form?.errors} species={data.species} button="Add the plant" />

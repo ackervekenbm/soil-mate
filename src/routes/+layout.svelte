@@ -3,6 +3,7 @@
 
 <script lang="ts">
   import { afterNavigate } from '$app/navigation'
+  import { resolve } from '$app/paths'
   import { onOrigin } from '#lib/address.ts'
   import type { LayoutProps } from './$types'
 
@@ -22,5 +23,11 @@
     <a href={elsewhere}>{data.origin}</a>.
   </p>
 {/if}
+
+<nav>
+  <a href={resolve('/')}>Today</a>
+  <a href={resolve('/plants')}>Plants</a>
+  <a href={resolve('/research')}>Research</a>
+</nav>
 
 {@render children()}

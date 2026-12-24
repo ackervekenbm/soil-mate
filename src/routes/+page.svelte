@@ -1,8 +1,62 @@
 <!-- Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 
+<script lang="ts">
+  import { resolve } from '$app/paths'
+  import AnswerButtons from '#lib/components/AnswerButtons.svelte'
+  import { niceDate } from '#lib/care/dates.ts'
+  import type { PageProps } from './$types'
+
+  let { data, form }: PageProps = $props()
+</script>
+
 <svelte:head>
-  <title>Soil Mate</title>
+  <title>Today · Soil Mate</title>
 </svelte:head>
 
-<h1>Soil Mate</h1>
+<h1>Today</h1>
+
+{#if form?.message}
+  <p role="status" style="white-space: pre-line">{form.message}</p>
+{/if}
+
+{#if data.round.done < data.round.total}
+  <p>Feeding round: {data.round.done} of {data.round.total} done</p>
+{/if}
+
+{#each data.due as { plant, question, steps, warning } (plant.id)}
+  <section id="plant-{plant.id}">
+    <h2><a href={resolve('/plants/[id]', { id: String(plant.id) })}>{plant.name}</a> ({plant.room})</h2>
+    {#if steps}
+      <p>Water it like this, then tap Watered:</p>
+      <p style="white-space: pre-line">{steps}</p>
+    {:else}
+      <p>{question}</p>
+    {/if}
+    {#if warning}
+      <p style="white-space: pre-line">{warning}</p>
+    {/if}
+    <AnswerButtons
+      {plant}
+      answers={steps ? ['watered', 'stillWet', 'later'] : ['dry', 'boneDry', 'stillWet', 'later']}
+    />
+  </section>
+{/each}
+
+{#if data.waiting}
+  <p>
+    {data.waiting === 1 ? '1 plant needs' : `${data.waiting} plants need`} research before I can say when to check.
+    <a href={resolve('/research')}>Do the research</a>
+  </p>
+{/if}
+
+{#if !data.plants}
+  <p>No plants yet. <a href={resolve('/plants/new')}>Add your first plant</a></p>
+{:else if !data.due.length}
+  <p>
+    Nothing to check today. Enjoy your plants!
+    {#if data.next}
+      Next up: {data.next.name}, on {niceDate(data.next.date)}.
+    {/if}
+  </p>
+{/if}
