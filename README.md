@@ -30,9 +30,10 @@ It runs in one small container on a Raspberry Pi or any other box at home.
 
 ## Highlights
 
-- 👆 **It asks, you feel the soil.** Never "water now" just because a date came up: each plant has its own soil check, answered with **Dry**, **Bone dry**, **Still wet** or **Later**.
+- 👆 **It asks, you feel the soil.** Never "water now" just because a date came up: each plant has its own soil check, answered with **Dry**, **Bone dry**, **Still wet** or **Later**. Tapped the wrong one? **Undo** takes it back.
 - 💧 **Exactly how to water.** How many ml for your pot, and the steps: from the top or through the saucer, with or without a slow drip.
 - 🧠 **It learns.** Still wet means it waits longer next time; bone dry means it asks sooner.
+- 🤷 **It forgives.** Forgot to tap **Watered**? It asks whether you did, and never repeats "water it" without a new soil check.
 - 🧪 **Plant food without a calendar.** It tells you which watering gets food, in the growing season only.
 - 📷 **What is this plant?** Take a photo and [Pl@ntNet](https://plantnet.org) suggests the species (free key, optional).
 - 📚 **Care facts with sources.** Ask any AI chat with web search, paste the answer back, and approve it after checking the sources. Soil Mate itself never calls an AI.
@@ -110,9 +111,14 @@ works over HTTPS or on `localhost`; elsewhere, select the text and copy it.
 
 - Each plant that is due asks its own question, such as "Is the top 5 cm of soil dry?"
 - **Dry** or **Bone dry** shows how much water and how to pour it. Tap **Watered** when you have done it.
+- Forgot to tap it? The next day the plant asks its question again, with a **Yes, I watered it on …** button.
 - **Still wet**: don't water. **Later**: it asks again tomorrow.
+- **Undo** takes back your latest answer of the day (not **Later**), on Today or on the plant's page. Editing the plant or its species ends that.
 - Three times still wet, or twice bone dry, and it tells you what to check.
-- When a watering gets plant food, the steps say so: half the dose on the label. A slow drip stays empty that day.
+- It only learns from answers that say something: not before the first watering it knows of, and not from a bone dry that you checked late.
+- When a watering gets plant food, the steps say so: half the dose on the label. Through the saucer, half goes in as plain water first. A slow drip stays empty that day.
+- After bone dry soil, water by hand even if your slow drip could hold it all, and give the drip what is left.
+- Correcting a species or moving a plant to another pot can bring its next check forward.
 
 **The amounts are starting points, not exact numbers.** They come from the pot's
 size. Your finger in the soil decides.
@@ -149,7 +155,8 @@ the restriction has to let your server through.
 5. Put the number in `.env` as `TELEGRAM_CHAT_ID=...` and run `docker compose up -d`.
 
 The message comes at `REMINDER_HOUR` (9 by default), only on days when a plant
-needs a look, with the plants' names and rooms and a link to `ORIGIN`. The link
+needs a look or waits for research, with the plants' names and rooms, how many
+wait for research, and a link to `ORIGIN`. The link
 works where that address does, usually only at home. If you like, give the bot
 the Soil Mate face: send BotFather `/setuserpic` and
 [this picture](static/icons/bot-picture.png).

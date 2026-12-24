@@ -29,7 +29,8 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   and compiler options are in `vite.config.ts` (there is no `svelte.config.js`).
 - Import from `src/lib/` as `#lib/...`, with the file extension
   (`#lib/care/dates.ts`).
-- **Database:** routes and hooks call `getDb()` from `#lib/server/db.ts`, inside
+- **Database:** raise `SCHEMA_VERSION` with every schema change after the first
+  release; an older build refuses a newer database. Routes and hooks call `getDb()` from `#lib/server/db.ts`, inside
   the request or function, never at the top of a module (a build must not create
   a database). `init` in `src/hooks.server.ts` opens it at startup. Tables go in
   `SCHEMA` in that file. Tests open their own with `openDb(tempDir)`.
@@ -44,6 +45,11 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   edit) and `#lib/server/answer.ts`. An answer is one transaction and returns
   null, changing nothing, when out of date, so every answer form posts the
   `checkDate` it was rendered with. `events` rows are the plant's history.
+- **The care loop:** steps are shown only when `plants.dryOn` is today
+  (`careView`); an earlier day is a question, never an instruction. Compute a next
+  check with `nextCheckAfter` (season change). `events.before` is what Undo
+  restores; whatever else changes a plant's care calls `endUndo`.
+  `simulation.test.ts` runs a year of imperfect owners.
 - **Photos:** `#lib/server/photos.ts`, one JPEG per plant at
   `<DATA_DIR>/photos/<plantId>.jpg`, at most 3 MB. `PhotoInput.svelte` shrinks
   them in the browser (which also strips location data); the server only checks
@@ -54,7 +60,7 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
 - **Daily message:** `#lib/server/digest.ts`, started by `init`. A minute timer
   sends one Telegram message a day, from `REMINDER_HOUR` on; the day is stored in
   the `settings` table once Telegram accepted it or nothing was due, and a failure
-  is retried after 10 minutes. A bad `REMINDER_HOUR` or `TZ` stops the app at
+  is retried after 10 minutes. Plants waiting for research are counted in it. A bad `REMINDER_HOUR` or `TZ` stops the app at
   start. Plain text, no parse mode. The address holds the token: log only the
   status number and Telegram's `description`.
 - Forms work without JavaScript (identification is the exception);

@@ -89,9 +89,9 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): { tex
           ? "Bone dry. I'll check a bit sooner next time."
           : bone
             ? 'Bone dry.'
-            : 'Dry.'
+            : 'Dry, so it gets water.'
       const text = instructions({ ...p, dryOn: today, boneDry: bone }, s, today)
-      return { text, note: `${found} Water it as shown here, then tap Watered.` }
+      return { text, note: found }
     }
     case 'stillWet': {
       // Wet soil that was found dry days ago has been watered since, without "Watered" being tapped.

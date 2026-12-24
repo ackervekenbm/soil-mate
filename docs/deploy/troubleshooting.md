@@ -43,7 +43,7 @@ never the request (it holds your token). A failed message is tried again after
 | `Could not reach Telegram` | Check the server's internet connection and DNS. The app tries again after 10 minutes |
 | `Telegram answered 401`, or `404` | The token is wrong or not complete. Copy it from BotFather again |
 | `Telegram answered 400` or `403` | The chat id is wrong, or you have not pressed **Start** in your bot (or blocked it) |
-| No message and nothing in the log | It comes only when a plant needs a look, once a day, from `REMINDER_HOUR` in `TZ`. If nothing was due at that time, the next look is tomorrow |
+| No message and nothing in the log | It comes only when a plant needs a look or waits for research, once a day, from `REMINDER_HOUR` in `TZ`. If nothing was due at that time, the next look is tomorrow |
 | The same message twice | Rare: Telegram got it but its answer was lost, so it was sent again |
 | The link in the message does not open | It is your `ORIGIN`, which usually works only at home |
 
@@ -53,6 +53,7 @@ never the request (it holds your token). A failed message is tried again after
 |---|---|
 | The app stops at once with `REMINDER_HOUR must be a whole hour from 0 to 23` | Use a number such as `9`, without quotes or `:00` |
 | The app stops at once with `TZ must be a time zone such as Europe/Brussels` | Use a name from [this list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) |
+| The app stops with `The database in … is from a newer version of Soil Mate` | You went back to an older image. Run the newer one again, or [restore the backup](operations.md#backups) made before the upgrade |
 | The app stops with `Invalid ORIGIN` | It must start with `http://` or `https://` |
 | The container restarts with `SqliteError: unable to open database file` or `attempt to write a readonly database` | The data folder can't be handed to uid 1000: it is on NTFS/exFAT/FAT, or on a read-only mount. The log line starting with `soil-mate: could not give` says which folder. Move it to a Linux filesystem |
 | **Pull** is denied | The package is private on GitHub. Its owner can make it public (Packages → soil-mate → Package settings) |
