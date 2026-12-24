@@ -6,6 +6,7 @@
   import AnswerButtons from '#lib/components/AnswerButtons.svelte'
   import PlantPhoto from '#lib/components/PlantPhoto.svelte'
   import Steps from '#lib/components/Steps.svelte'
+  import { focusOn } from '#lib/focusOn.ts'
   import { niceDate } from '#lib/care/dates.ts'
   import type { PageProps } from './$types'
 
@@ -18,9 +19,11 @@
 
 <h1>Today</h1>
 
-{#if form?.message}
-  <p class="notice lines" role="status">{form.message}</p>
-{/if}
+<div role="status">
+  {#if form?.message}
+    <p class="notice lines" tabindex="-1" {@attach focusOn(form)}>{form.message}</p>
+  {/if}
+</div>
 
 {#if data.round.done < data.round.total}
   <p class="quiet">Feeding round: {data.round.done} of {data.round.total} done</p>
@@ -83,12 +86,6 @@
 {/if}
 
 <style>
-  /* An answer takes its plant off the page, so what it said has to stay in sight. */
-  .notice[role='status'] {
-    position: sticky;
-    z-index: 1;
-    top: calc(0.5rem + env(safe-area-inset-top));
-  }
   .due {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
@@ -96,6 +93,7 @@
     align-items: start;
   }
   .who {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -108,6 +106,12 @@
   }
   .who a {
     color: inherit;
+  }
+  /* The whole row is the link. */
+  .who a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
   .who span {
     display: block;

@@ -76,7 +76,7 @@
               {#each p.sources as source (source.url)}
                 <li>
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
-                  <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+                  <a class="alone" href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
                   ({new URL(source.url).hostname})
                 </li>
               {/each}
@@ -118,7 +118,7 @@
       {#each data.wanted as name (name)}
         <li>
           <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- speciesPath resolves -->
-          <a href={speciesPath(name)}>{name}</a>
+          <a class="alone" href={speciesPath(name)}>{name}</a>
         </li>
       {/each}
     </ul>

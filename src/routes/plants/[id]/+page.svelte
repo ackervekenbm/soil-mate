@@ -8,6 +8,7 @@
   import PhotoInput from '#lib/components/PhotoInput.svelte'
   import PlantPhoto from '#lib/components/PlantPhoto.svelte'
   import Steps from '#lib/components/Steps.svelte'
+  import { focusOn } from '#lib/focusOn.ts'
   import { niceDate } from '#lib/care/dates.ts'
   import { SYMPTOMS } from '#lib/care/symptoms.ts'
   import { speciesPath } from '#lib/speciesPath.ts'
@@ -39,15 +40,17 @@
   </div>
 
   <div>
-    {#if form?.message}
-      <p class="notice lines" role="status">{form.message}</p>
-    {/if}
-    <!-- The answer to "still wet" already ends with the warning. -->
-    {#if data.warning && !form?.message?.includes(data.warning)}
-      <p class="notice lines">{data.warning}</p>
-    {/if}
-
+    <!-- The anchor of the answer forms: what they answer belongs inside it. -->
     <div id="plant-{plant.id}">
+      <div role="status">
+        {#if form?.message}
+          <p class="notice lines" tabindex="-1" {@attach focusOn(form)}>{form.message}</p>
+        {/if}
+      </div>
+      <!-- The answer to "still wet" already ends with the warning. -->
+      {#if data.warning && !form?.message?.includes(data.warning)}
+        <p class="notice lines">{data.warning}</p>
+      {/if}
       {#if data.wateredToday}
         <p>You watered it today.</p>
       {/if}
@@ -89,7 +92,7 @@
         {#if plant.nextCheck}
           {niceDate(plant.nextCheck)}
         {:else}
-          <a href={resolve('/research')}>waiting for research</a>
+          <a class="alone" href={resolve('/research')}>waiting for research</a>
         {/if}
       </dd>
       <dt>Water each time</dt>
@@ -125,9 +128,11 @@
         <button>Check</button>
       </p>
     </form>
-    {#if data.diagnosis}
-      <p class="notice" role="status">{data.diagnosis.cause} {data.diagnosis.next}</p>
-    {/if}
+    <div role="status">
+      {#if data.diagnosis}
+        <p class="notice">{data.diagnosis.cause} {data.diagnosis.next}</p>
+      {/if}
+    </div>
     {#if data.profile}
       <p>Too much water, for this species: {data.profile.overwatered.join(', ')}</p>
       <p>Too little water: {data.profile.underwatered.join(', ')}</p>
@@ -161,25 +166,25 @@
             {#each data.profile.sources as source (source.url)}
               <li>
                 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
-                <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+                <a class="alone" href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
               </li>
             {/each}
           </ul>
         </dd>
       </dl>
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- speciesPath resolves -->
-      <p><a href={speciesPath(data.profile.species)}>Edit this profile</a></p>
+      <p><a class="alone" href={speciesPath(data.profile.species)}>Edit this profile</a></p>
     {:else}
       <p>I don't know this species yet. <a href={resolve('/research')}>Do the research</a></p>
     {/if}
   </section>
 
   <section class="card">
-    <h2>Photo</h2>
+    <h2 id="photo">Photo</h2>
     {#if form?.photoError}
-      <p class="notice alert" role="alert">{form.photoError}</p>
+      <p class="notice alert" role="alert" tabindex="-1" {@attach focusOn(form)}>{form.photoError}</p>
     {/if}
-    <form method="POST" action="?/photo" enctype="multipart/form-data" {@attach enhance()}>
+    <form method="POST" action="?/photo#photo" enctype="multipart/form-data" {@attach enhance()}>
       <PhotoInput label={data.photo ? 'Replace the photo' : 'Add a photo'} required />
       <p><button>Save the photo</button></p>
     </form>

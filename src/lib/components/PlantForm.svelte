@@ -5,6 +5,7 @@
   import { enhance } from '$app/forms'
   import Identify from '#lib/components/Identify.svelte'
   import PhotoInput from '#lib/components/PhotoInput.svelte'
+  import { focusOn } from '#lib/focusOn.ts'
   import type { Suggestion } from '#lib/server/plantnet.ts'
   import type { PlantValues } from '#lib/server/plants.ts'
 
@@ -30,7 +31,7 @@
 </script>
 
 {#if errors}
-  <div class="notice alert">
+  <div class="notice alert" tabindex="-1" {@attach focusOn(errors)}>
     <p role="alert">Not saved yet. Change this and try again:</p>
     <ul>
       {#each errors as message (message)}

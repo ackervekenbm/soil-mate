@@ -107,6 +107,15 @@ a {
   outline: 3px solid var(--link);
   outline-offset: 3px;
 }
+/* A link that stands by itself, not in a sentence: large enough to tap */
+.alone {
+  display: inline-flex;
+  min-width: 2.75rem;
+  padding: 0.7rem 0;
+}
+:is(dd, p) > .alone {
+  margin: -0.5rem 0;
+}
 
 dt {
   color: var(--quiet);
@@ -138,7 +147,7 @@ dl > dd:last-child {
   box-shadow: 3px 4px 0 var(--shadow);
 }
 .card > :last-child,
-.card form > :last-child,
+.card form:last-child > :last-child,
 .notice > :last-child {
   margin-bottom: 0;
 }
@@ -161,6 +170,9 @@ ul.notice {
 }
 .notice a {
   color: inherit;
+}
+.notice :focus-visible {
+  outline-color: currentColor;
 }
 /* The soil check, read at arm's length */
 .question {

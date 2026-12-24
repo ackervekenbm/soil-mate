@@ -16,7 +16,7 @@
 
 {#snippet link(href: string, text: string)}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
-  <a {href} target="_blank" rel="noopener noreferrer">{text}</a>
+  <a class="alone" {href} target="_blank" rel="noopener noreferrer">{text}</a>
 {/snippet}
 
 <div class="narrow">

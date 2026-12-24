@@ -15,7 +15,7 @@
 
 <div class="narrow">
   <h1>Edit {data.name}</h1>
-  <p><a href={resolve('/plants/[id]', { id: String(data.id) })}>Back to {data.name}</a></p>
+  <p><a class="alone" href={resolve('/plants/[id]', { id: String(data.id) })}>Back to {data.name}</a></p>
   <PlantForm
     values={form?.values ?? data.values}
     errors={form?.errors}

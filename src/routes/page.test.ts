@@ -77,3 +77,19 @@ it('shows a warning once after an answer that repeats it', () => {
   const body = detail({ due: false, warning }, { message: `Fred: Don't water it.\n${warning}` })
   expect(body.split(warning)).toHaveLength(2)
 })
+
+it('keeps a status area in the page before there is an answer to announce', () => {
+  for (const body of [today({}), detail({})]) expect(body).toMatch(/<div role="status">(<!--[^>]*-->)*<\/div>/)
+})
+
+it('puts the answer and the warning inside the anchor that the answer form jumps to', () => {
+  const body = detail({ warning: 'It stays wet.' }, { message: 'Fred: Watered.' })
+  const anchor = body.indexOf('id="plant-1"')
+  expect(anchor).toBeGreaterThan(-1)
+  expect(body.indexOf('Fred: Watered.')).toBeGreaterThan(anchor)
+  expect(body.indexOf('It stays wet.')).toBeGreaterThan(anchor)
+})
+
+it('names the plant for each group of answer buttons', () => {
+  expect(today({ due: [due] })).toMatch(/role="group"[^>]*aria-label="Fred"/)
+})

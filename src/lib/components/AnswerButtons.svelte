@@ -2,12 +2,13 @@
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
+  import { tick } from 'svelte'
   import { enhance } from '$app/forms'
   import type { Watering } from '#lib/care/schedule.ts'
   import type { Answer } from '#lib/server/answer.ts'
 
   interface Props {
-    plant: { id: number; nextCheck: string | null }
+    plant: { id: number; name: string; nextCheck: string | null }
     answers: Answer[]
     watering?: Watering | null // what the page says, posted with "Watered"
   }
@@ -20,10 +21,18 @@
     later: 'Later',
     watered: 'Watered',
   }
+
+  let group = $state<HTMLElement>()
+
+  // After "Dry" the button is gone and the steps are above it. Other answers put the focus on their message.
+  async function keepFocus() {
+    await tick()
+    if (document.activeElement === document.body) group?.focus({ preventScroll: true })
+  }
 </script>
 
 <!-- The anchor keeps the plant in view without JavaScript. -->
-<form method="POST" action="?/answer#plant-{plant.id}" {@attach enhance()}>
+<form method="POST" action="?/answer#plant-{plant.id}" {@attach enhance(() => async ({ update }) => update().then(keepFocus))}>
   <input type="hidden" name="plantId" value={plant.id} />
   <input type="hidden" name="checkDate" value={plant.nextCheck} />
   {#if watering && answers.includes('watered')}
@@ -31,13 +40,15 @@
     <input type="hidden" name="top" value={String(watering.top)} />
     <input type="hidden" name="ml" value={watering.ml} />
   {/if}
-  {#each answers as answer (answer)}
-    <button class={answer} name="answer" value={answer}>{LABELS[answer]}</button>
-  {/each}
+  <div role="group" aria-label={plant.name} tabindex="-1" bind:this={group}>
+    {#each answers as answer (answer)}
+      <button class={answer} name="answer" value={answer}>{LABELS[answer]}</button>
+    {/each}
+  </div>
 </form>
 
 <style>
-  form {
+  div {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;

@@ -26,7 +26,7 @@
 
 <div class="narrow">
   <h1>{data.species}</h1>
-  <p><a href={resolve('/research')}>Back to research</a></p>
+  <p><a class="alone" href={resolve('/research')}>Back to research</a></p>
 
   {#if form?.saved}
     <p class="notice" role="status">Saved.</p>
@@ -97,7 +97,7 @@
           <label>Address {i + 1} <input name="sourceUrl" type="url" size="50" value={source.url} /></label>
           {#if source.url.startsWith('https://')}
             <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
-            <a href={source.url} target="_blank" rel="noopener noreferrer">Open</a>
+            <a class="alone" href={source.url} target="_blank" rel="noopener noreferrer">Open</a>
           {/if}
         </p>
       {/each}
