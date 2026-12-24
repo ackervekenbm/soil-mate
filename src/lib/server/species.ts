@@ -1,6 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { addDays } from '../care/dates.ts'
 import { speciesKey } from '../care/research.ts'
 import type { Profile } from '../care/types.ts'
 import type { Db } from './db.ts'
@@ -27,7 +28,7 @@ export function wantedSpecies(db: Db): string[] {
   return [...wanted.values()]
 }
 
-/** Stores a checked profile. Plants that were waiting for it are due `today`. */
+/** Stores a checked profile. Plants that were waiting for it are due `today`, or tomorrow if watered today. */
 export function saveProfile(db: Db, p: Profile, today: string): void {
   db.transaction(() => {
     const name = findRow(db, p.species)?.name ?? p.species
@@ -35,10 +36,11 @@ export function saveProfile(db: Db, p: Profile, today: string): void {
       'INSERT INTO species (name, profile) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET profile = excluded.profile',
     ).run(name, JSON.stringify({ ...p, species: name }))
 
-    const waiting = db.prepare('SELECT id, species FROM plants WHERE nextCheck IS NULL').all()
+    const waiting = db.prepare('SELECT id, species, lastWatered FROM plants WHERE nextCheck IS NULL').all()
     const due = db.prepare('UPDATE plants SET nextCheck = ? WHERE id = ?')
-    for (const plant of waiting as { id: number; species: string }[]) {
-      if (speciesKey(plant.species) === speciesKey(name)) due.run(today, plant.id)
+    for (const plant of waiting as { id: number; species: string; lastWatered: string | null }[]) {
+      if (speciesKey(plant.species) !== speciesKey(name)) continue
+      due.run(plant.lastWatered === today ? addDays(today, 1) : today, plant.id)
     }
   })()
 }

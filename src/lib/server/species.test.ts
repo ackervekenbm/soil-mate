@@ -51,6 +51,15 @@ it('makes waiting plants of that species due today, and no others', () => {
   expect(nextChecks()).toEqual(['2026-12-24', null, '2027-01-01'])
 })
 
+it('does not ask again today about a waiting plant that was watered today', () => {
+  addPlant('Testus fern')
+  addPlant('Testus fern')
+  db.prepare("UPDATE plants SET lastWatered = '2026-12-31' WHERE id = 1").run()
+  db.prepare("UPDATE plants SET lastWatered = '2026-12-30' WHERE id = 2").run()
+  saveProfile(db, fern, '2026-12-31')
+  expect(nextChecks()).toEqual(['2027-01-01', '2026-12-31'])
+})
+
 it('leaves check dates alone when a profile is edited, and keeps one row per species', () => {
   addPlant('Testus fern')
   saveProfile(db, fern, '2026-12-24')
