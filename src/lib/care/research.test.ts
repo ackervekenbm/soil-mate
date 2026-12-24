@@ -3,32 +3,15 @@
 
 import { describe, expect, it } from 'vitest'
 import researched from './research-answers.json' with { type: 'json' }
+import { fern } from './fern.fixture.ts'
 import { parseAnswer, profileSchema, researchPrompt } from './research.ts'
 import type { Profile } from './types.ts'
 
-const fern: Profile = {
-  species: 'Testus fern',
-  commonName: 'Test fern',
-  check: 'Is the top 2 cm of soil dry?',
-  summerDays: 5,
-  winterDays: 9,
-  light: 'Bright shade.',
-  feedDays: 30,
-  feedFrom: 4,
-  feedTo: 9,
-  dripOk: true,
-  tips: 'Likes humid air.',
-  overwatered: ['Yellow leaves'],
-  underwatered: ['Crispy tips'],
-  sources: [
-    { title: 'Fern care', url: 'https://example.edu/fern' },
-    { title: 'Ferns indoors', url: 'https://example.org/fern' },
-  ],
-}
 const palm: Profile = { ...fern, species: 'Testus palm', commonName: 'Test palm' }
 const wanted = ['Testus fern', 'Testus palm']
 const reply = (...entries: unknown[]) => JSON.stringify(entries, null, 2)
 const NOT_FOUND = "Couldn't find the answer in this text, copy the whole reply"
+const DAMAGED = 'The answer looks cut off or damaged. Ask the AI to send the complete JSON again.'
 
 /** The message for a fern whose answer has `change` in it. */
 function messageFor(change: Record<string, unknown>): string {
@@ -72,10 +55,6 @@ describe('parseAnswer', () => {
     expect(errors[1].message).toContain('not in the answer')
   })
 
-  it('takes a species only once', () => {
-    expect(parseAnswer(reply(fern, { ...fern, summerDays: 8 }), ['Testus fern']).ok).toEqual([fern])
-  })
-
   it.each([
     ['summerDays', [2, 90], [1, 91, 7.5, '7', null]],
     ['winterDays', [2, 90], [1, 91, 7.5]],
@@ -93,6 +72,7 @@ describe('parseAnswer', () => {
   it.each([
     ['only one source', fern.sources.slice(1)],
     ['the same page twice', [fern.sources[0], fern.sources[0]]],
+    ['one page with two #parts', [fern.sources[0], { title: 'x', url: `${fern.sources[0].url}#water` }]],
     ['javascript:', [fern.sources[0], { title: 'x', url: 'javascript:alert(1)' }]],
     ['http', [fern.sources[0], { title: 'x', url: 'http://example.org/' }]],
     ['https without //', [fern.sources[0], { title: 'x', url: 'https:alert(1)' }]],
@@ -116,13 +96,80 @@ describe('parseAnswer', () => {
   it.each([
     '',
     'I could not search the web, sorry.',
-    'See [1] and [2].',
-    '[{"species": "Testus fern",',
-    '{"species": "Testus fern"}',
+    'See [1] and [2] {done}.',
     '[{"title": "x", "url": "https://example.org"}]',
-    '[{'.repeat(50_000),
   ])('finds no answer in %#', (text) => {
     expect(parseAnswer(text, wanted)).toEqual({ ok: [], errors: [{ species: '', message: NOT_FOUND }] })
+  })
+
+  it.each([
+    ['cut off', reply(fern).slice(0, -40)],
+    ['cut off early', '[{"species": "Testus fern",'],
+    ['a typo', reply(fern).replace('"check":', '"check"')],
+  ])('says the answer is damaged when it is %s', (_, text) => {
+    expect(parseAnswer(text, ['Testus fern']).ok).toEqual([])
+    expect(parseAnswer(text, ['Testus fern']).errors[0]).toEqual({ species: '', message: DAMAGED })
+  })
+
+  it('keeps the complete species of a cut-off answer and says it is damaged', () => {
+    const both = reply(fern, palm)
+    const { ok, errors } = parseAnswer(both.slice(0, -40), wanted)
+    expect(ok).toEqual([fern])
+    expect(errors.map((e) => e.species)).toEqual(['', 'Testus palm'])
+  })
+
+  it('reads single objects outside an array', () => {
+    const text = `${JSON.stringify(fern)}\nand\n${JSON.stringify(palm)}`
+    expect(parseAnswer(text, wanted)).toEqual({ ok: [fern, palm], errors: [] })
+  })
+
+  it('reads an array wrapped in an object', () => {
+    expect(parseAnswer(JSON.stringify({ plants: [fern, palm] }), wanted)).toEqual({ ok: [fern, palm], errors: [] })
+  })
+
+  it('reads the reply from a paste of the whole chat, request and all', () => {
+    const three = [...wanted, 'Testus moss']
+    const chat = `${researchPrompt(three)}\n\n${reply(fern, palm, { ...fern, species: 'Testus moss' })}`
+    const { ok, errors } = parseAnswer(chat, three)
+    expect(ok.map((p) => p.species)).toEqual(three)
+    expect(errors).toEqual([])
+  })
+
+  it('reads one fenced array per species', () => {
+    const three = [...wanted, 'Testus moss']
+    const chat = three.map((species) => `For ${species}:\n\`\`\`json\n${reply({ ...fern, species })}\n\`\`\``).join('\n\n')
+    const { ok, errors } = parseAnswer(chat, three)
+    expect(ok.map((p) => p.species)).toEqual(three)
+    expect(errors).toEqual([])
+  })
+
+  it('takes a later correction, and a good entry over a bad one', () => {
+    const bad = { ...fern, summerDays: 1 }
+    const corrected = { ...fern, summerDays: 8 }
+    for (const entries of [
+      [bad, corrected],
+      [fern, corrected],
+      [corrected, bad],
+    ]) {
+      const text = entries.map((e) => reply(e)).join('\nSorry, again:\n')
+      expect(parseAnswer(text, ['Testus fern'])).toEqual({ ok: [corrected], errors: [] })
+    }
+  })
+
+  it('mentions an entry that was not asked for only once', () => {
+    const cactus = { ...fern, species: 'Testus cactus' }
+    expect(parseAnswer(reply(cactus, cactus, fern), ['Testus fern']).errors).toHaveLength(1)
+  })
+
+  it.each(['[{', '{"', '[{"a":', '[{]', '[{}]', '{"a":{}}', '[{"'])('gets through 200 kB of %s quickly', (piece) => {
+    const started = performance.now()
+    parseAnswer(piece.repeat(Math.floor(199_000 / piece.length)), wanted)
+    expect(performance.now() - started).toBeLessThan(1000)
+  })
+
+  it('is not stopped by the many source lists before the answer', () => {
+    const text = reply(fern.sources).repeat(100) + reply(fern)
+    expect(parseAnswer(text, ['Testus fern']).ok).toEqual([fern])
   })
 
   it('refuses more than 200 kB', () => {

@@ -23,7 +23,9 @@ function fromJson(value: FormDataEntryValue | null): unknown {
   }
 }
 
-export const actions: Actions = {
+const shownErrors = z.array(z.object({ species: z.string(), message: z.string() }))
+
+export const actions = {
   preview: async ({ request }) => {
     const text = String((await request.formData()).get('text') ?? '')
     const { ok, errors } = parseAnswer(text, wantedSpecies(getDb()))
@@ -31,7 +33,7 @@ export const actions: Actions = {
     return { preview: ok, errors, text: errors.length ? text : '' }
   },
 
-  // Nothing is kept on the server, so each form brings its profile and the others still on screen.
+  // Nothing is kept on the server, so each form brings its profile and the rest of what is on screen.
   approve: async ({ request }) => {
     const form = await request.formData()
     const db = getDb()
@@ -40,17 +42,18 @@ export const actions: Actions = {
     const wanted = new Set(wantedSpecies(db).map(speciesKey))
     const stillWaiting = (name: string) => wanted.has(speciesKey(name))
     const preview = (others.data ?? []).filter((p) => stillWaiting(p.species))
+    const errors = shownErrors.safeParse(fromJson(form.get('errors'))).data ?? []
+    const text = String(form.get('text') ?? '')
+    const refuse = (species: string, message: string) =>
+      fail(400, { preview, errors: [...errors, { species, message }], text })
 
     if (!profile.success) {
-      const message = `This profile could not be read: ${problems(profile.error).join(' ')} Paste the answer again.`
-      return fail(400, { preview, errors: [{ species: '', message }], text: '' })
+      return refuse('', `This profile could not be read: ${problems(profile.error).join(' ')} Paste the answer again.`)
     }
     const { species } = profile.data
-    if (!stillWaiting(species)) {
-      const message = 'Already saved, or no plant needs it any more. Nothing was changed.'
-      return fail(400, { preview, errors: [{ species, message }], text: '' })
-    }
+    if (!stillWaiting(species)) return refuse(species, 'Already saved, or no plant needs it any more. Nothing was changed.')
     saveProfile(db, profile.data, localToday())
-    return { preview: preview.filter((p) => speciesKey(p.species) !== speciesKey(species)), saved: species }
+    const rest = preview.filter((p) => speciesKey(p.species) !== speciesKey(species))
+    return { preview: rest, errors, text, saved: species }
   },
-}
+} satisfies Actions

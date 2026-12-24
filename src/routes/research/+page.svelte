@@ -2,8 +2,8 @@
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-  import { resolve } from '$app/paths'
   import { onMount } from 'svelte'
+  import { speciesPath } from '#lib/speciesPath.ts'
   import type { PageProps } from './$types'
 
   let { data, form }: PageProps = $props()
@@ -29,7 +29,9 @@
 
 {#if form?.saved}
   <p role="status">
-    Saved {form.saved}. <a href={resolve('/species/[name]', { name: form.saved })}>Edit it</a>
+    Saved {form.saved}.
+    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- speciesPath resolves -->
+    <a href={speciesPath(form.saved)}>Edit it</a>
   </p>
 {/if}
 
@@ -71,8 +73,11 @@
         <dd>
           <ul>
             {#each p.sources as source (source.url)}
-              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
-              <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>
+              <li>
+                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
+                <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+                ({new URL(source.url).hostname})
+              </li>
             {/each}
           </ul>
         </dd>
@@ -80,6 +85,8 @@
       <form method="POST" action="?/approve" enctype="multipart/form-data">
         <input type="hidden" name="profile" value={JSON.stringify(p)} />
         <input type="hidden" name="others" value={JSON.stringify(form.preview.filter((o) => o !== p))} />
+        <input type="hidden" name="errors" value={JSON.stringify(form.errors)} />
+        <input type="hidden" name="text" value={form.text} />
         <button>Approve {p.species}</button>
       </form>
     </section>
@@ -108,7 +115,10 @@
   <h2>Or type a profile in yourself</h2>
   <ul>
     {#each data.wanted as name (name)}
-      <li><a href={resolve('/species/[name]', { name })}>{name}</a></li>
+      <li>
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- speciesPath resolves -->
+        <a href={speciesPath(name)}>{name}</a>
+      </li>
     {/each}
   </ul>
 {:else}

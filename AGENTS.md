@@ -44,9 +44,12 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   `#lib/server/env.ts`: `DATA_DIR` (default `./data`), `TZ` (default
   `Europe/Brussels`), `ORIGIN` (the app's address).
 - There is no login, so `handle` in `src/hooks.server.ts` answers only to
-  `localhost`, IP addresses and the host name in `ORIGIN` (DNS rebinding). With
-  `ORIGIN` set, a `GET` for another of those is redirected to `ORIGIN` (not
-  `/healthz`), so a reverse proxy has to pass the `Host` header on.
+  `localhost`, IP addresses and the host name in `ORIGIN` (DNS rebinding).
+- SvelteKit refuses form posts from any address but `ORIGIN`, so the root layout
+  shows a notice with a link there when the browser is at another one. No
+  redirect: behind a proxy that does not pass `Host` it would never end.
+- Link to a species page with `speciesPath` from `#lib/speciesPath.ts`:
+  `resolve` does not encode names.
 
 ## Copyright headers
 

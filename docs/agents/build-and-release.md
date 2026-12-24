@@ -30,7 +30,7 @@ npm run lint:fix     # eslint --fix
 `npm start` listens on port 3000 and answers `/healthz` with 200 while the
 database does. adapter-node assumes `https` unless `ORIGIN` says otherwise, so
 over plain http, set `ORIGIN` or form posts are refused. With `ORIGIN` set,
-pages opened at another address are redirected to it.
+pages opened at another address show a link to it.
 
 ## Tests
 

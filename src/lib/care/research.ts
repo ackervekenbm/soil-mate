@@ -5,9 +5,10 @@ import { z } from 'zod'
 import type { Profile } from './types.ts'
 
 const MAX_ANSWER_BYTES = 200_000
-const MAX_ENTRIES = 100
-const MAX_ARRAY_STARTS = 20 // bounds the search through a hostile paste
+const MAX_ENTRIES = 500
+const MAX_SCANNED = 5_000_000 // characters read in search of JSON; bounds the work for a hostile paste
 const NOT_FOUND = "Couldn't find the answer in this text, copy the whole reply"
+const DAMAGED = 'The answer looks cut off or damaged. Ask the AI to send the complete JSON again.'
 
 const text = (label: string, max: number) => {
   const error = `${label} must be filled in, with at most ${max} characters.`
@@ -54,7 +55,7 @@ export const profileSchema = z.object({
     .array(source, { error: SOURCES })
     .min(2, { error: SOURCES })
     .max(8, { error: SOURCES })
-    .refine((all) => new Set(all.map((s) => s.url)).size === all.length, { error: SOURCES }),
+    .refine((all) => new Set(all.map((s) => s.url.replace(/#.*/, ''))).size === all.length, { error: SOURCES }),
 }) satisfies z.ZodType<Profile>
 
 /** What is wrong, in words for the page. */
@@ -63,8 +64,8 @@ export const problems = (error: z.ZodError) => [...new Set(error.issues.map((iss
 /** Species names match whatever their case and spacing. */
 export const speciesKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase()
 
-/** The text of the array that opens at `start`, up to its closing bracket. */
-function arrayAt(all: string, start: number): string | null {
+/** Where the array or object that opens at `start` ends, or the length of the text if it never does. */
+function endOfJson(all: string, start: number): number {
   let depth = 0
   let inString = false
   for (let i = start; i < all.length; i++) {
@@ -73,26 +74,39 @@ function arrayAt(all: string, start: number): string | null {
       if (c === '\\') i++
       else if (c === '"') inString = false
     } else if (c === '"') inString = true
-    else if (c === '[') depth++
-    else if (c === ']' && --depth === 0) return all.slice(start, i + 1)
+    else if (c === '[' || c === '{') depth++
+    else if ((c === ']' || c === '}') && --depth === 0) return i + 1
   }
-  return null
+  return all.length
 }
 
 type Entry = { species?: unknown } | null
 
-/** The first JSON array of species in a chat reply, whatever is around it. */
-function findEntries(answer: string): Entry[] | null {
-  const starts = [...answer.matchAll(/\[\s*\{/g)].slice(0, MAX_ARRAY_STARTS)
-  for (const { index } of starts) {
+const hasSpecies = (entry: Entry) => typeof entry?.species === 'string'
+
+/** Every species in a chat reply, whatever is around it, and whether some JSON in it could not be read. */
+function findEntries(answer: string): { entries: Entry[]; damaged: boolean } {
+  const entries: Entry[] = []
+  let damaged = false
+  let scanned = 0
+  let done = 0 // the end of the last JSON that entries were taken from
+  for (const { index } of answer.matchAll(/\[(?=\s*\{)|\{(?=\s*")/g)) {
+    if (index < done) continue
+    if (scanned > MAX_SCANNED) break
+    const end = endOfJson(answer, index)
+    scanned += end - index
     try {
-      const found = JSON.parse(arrayAt(answer, index) ?? '') as Entry[]
-      if (found.some((entry) => typeof entry?.species === 'string')) return found
+      const json = JSON.parse(answer.slice(index, end)) as Entry | Entry[]
+      const found = Array.isArray(json) ? json : [json]
+      // Anything else may wrap the answer, so its inside is searched too.
+      if (!found.some(hasSpecies)) continue
+      for (const entry of found) entries.push(entry)
+      done = end
     } catch {
-      // Not JSON; try the next bracket.
+      damaged = true // the complete objects inside it are still found
     }
   }
-  return null
+  return { entries, damaged }
 }
 
 export interface ResearchError {
@@ -106,28 +120,43 @@ export function parseAnswer(answer: string, wanted: string[]): { ok: Profile[]; 
   if (new TextEncoder().encode(answer).length > MAX_ANSWER_BYTES) {
     return failed("This text is too long. Copy only the AI's reply to the request and paste that.")
   }
-  const entries = findEntries(answer)
-  if (!entries) return failed(NOT_FOUND)
-
   const asked = new Map(wanted.map((name) => [speciesKey(name), name]))
-  const seen = new Set<string>()
-  const ok: Profile[] = []
-  const errors: ResearchError[] = []
-  for (const entry of entries.slice(0, MAX_ENTRIES)) {
+  const found = findEntries(answer)
+  // A paste of the whole chat brings the request's own example along.
+  const exampleKey = speciesKey(EXAMPLE.species)
+  const entries = found.entries
+    .filter((e) => asked.has(exampleKey) || !hasSpecies(e) || speciesKey(e!.species as string) !== exampleKey)
+    .slice(-MAX_ENTRIES)
+  if (!entries.length) return failed(found.damaged ? DAMAGED : NOT_FOUND)
+
+  // By species: a good entry beats a bad one, and the last good one wins, as a correction comes later.
+  const results = new Map<string, ReturnType<typeof profileSchema.safeParse>>()
+  const unwanted = new Map<string, string>()
+  for (const entry of entries) {
     const given = typeof entry?.species === 'string' ? entry.species.slice(0, 200) : ''
     const name = asked.get(speciesKey(given))
     if (name === undefined) {
-      errors.push({
-        species: given || 'An entry without a name',
-        message:
-          'Left out: this is not one you asked for. If it is one of yours, ask the AI to write the name exactly as in the request.',
-      })
+      unwanted.set(speciesKey(given), given || 'An entry without a name')
       continue
     }
-    if (seen.has(name)) continue
-    seen.add(name)
     const result = profileSchema.safeParse({ ...entry, species: name })
-    if (result.success) ok.push(result.data)
+    if (result.success || !results.get(name)?.success) results.set(name, result)
+  }
+
+  const ok: Profile[] = []
+  const errors: ResearchError[] = []
+  for (const species of unwanted.values()) {
+    errors.push({
+      species,
+      message:
+        'Left out: this is not one you asked for. If it is one of yours, ask the AI to write the name exactly as in the request.',
+    })
+  }
+  for (const name of asked.values()) {
+    const result = results.get(name)
+    if (!result) {
+      errors.push({ species: name, message: 'This one is not in the answer. Ask the AI for it and paste its new reply.' })
+    } else if (result.success) ok.push(result.data)
     else {
       errors.push({
         species: name,
@@ -135,11 +164,7 @@ export function parseAnswer(answer: string, wanted: string[]): { ok: Profile[]; 
       })
     }
   }
-  for (const name of asked.values()) {
-    if (!seen.has(name)) {
-      errors.push({ species: name, message: 'This one is not in the answer. Ask the AI for it and paste its new reply.' })
-    }
-  }
+  if (found.damaged && ok.length < asked.size) errors.unshift({ species: '', message: DAMAGED })
   return { ok, errors }
 }
 
