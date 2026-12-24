@@ -4,7 +4,7 @@
 import { z } from 'zod'
 import { addDays } from '../care/dates.ts'
 import { speciesKey } from '../care/research.ts'
-import { feedDue } from '../care/schedule.ts'
+import { correctedCheck, feedDue } from '../care/schedule.ts'
 import type { Plant } from '../care/types.ts'
 import type { Db } from './db.ts'
 import { removePhoto } from './photos.ts'
@@ -144,24 +144,23 @@ export function updatePlant(db: Db, id: number, input: PlantInput, today: string
   db.transaction(() => {
     const before = getPlant(db, id)
     if (!before) return
-    // What was learned belongs to the species it was learned from.
-    const restart =
-      speciesKey(before.species) === speciesKey(input.species)
-        ? {}
-        : {
-            learned: 1,
-            wetStreak: 0,
-            dryStreak: 0,
-            dryOn: null,
-            boneDry: false,
-            // Not again today for a plant that was just watered.
-            nextCheck: !getProfile(db, input.species)
-              ? null
-              : before.lastWatered === today
-                ? addDays(today, 1)
-                : today,
-          }
-    setPlant(db, id, { ...input, ...restart })
+    // What was learned belongs to the species and the pot it was learned from.
+    const repotted =
+      before.potCm !== input.potCm || before.material !== input.material || before.drainage !== input.drainage
+    const newSpecies = speciesKey(before.species) !== speciesKey(input.species)
+    const relearn = repotted || newSpecies ? { learned: 1, wetStreak: 0, dryStreak: 0 } : {}
+    const after = { ...before, ...input, ...relearn }
+    const profile = getProfile(db, input.species)
+    const oldProfile = getProfile(db, before.species)
+    const restart = newSpecies
+      ? {
+          dryOn: null,
+          boneDry: false,
+          // Not again today for a plant that was just watered.
+          nextCheck: !profile ? null : before.lastWatered === today ? addDays(today, 1) : today,
+        }
+      : { nextCheck: profile && oldProfile ? correctedCheck(before, oldProfile, after, profile, today) : before.nextCheck }
+    setPlant(db, id, { ...input, ...relearn, ...restart })
   })()
 }
 

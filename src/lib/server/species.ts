@@ -3,8 +3,10 @@
 
 import { addDays } from '../care/dates.ts'
 import { speciesKey } from '../care/research.ts'
+import { correctedCheck } from '../care/schedule.ts'
 import type { Profile } from '../care/types.ts'
 import type { Db } from './db.ts'
+import { listPlants, setPlant } from './plants.ts'
 
 type Row = { name: string; profile: string }
 
@@ -28,19 +30,29 @@ export function wantedSpecies(db: Db): string[] {
   return [...wanted.values()]
 }
 
-/** Stores a checked profile. Plants that were waiting for it are due `today`, or tomorrow if watered today. */
+/**
+ * Stores a checked profile. Plants that were waiting for it are due `today`, or tomorrow if watered
+ * today; a shorter interval brings the check of the others forward.
+ */
 export function saveProfile(db: Db, p: Profile, today: string): void {
   db.transaction(() => {
+    const old = getProfile(db, p.species)
     const name = findRow(db, p.species)?.name ?? p.species
     db.prepare(
       'INSERT INTO species (name, profile) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET profile = excluded.profile',
     ).run(name, JSON.stringify({ ...p, species: name }))
 
-    const waiting = db.prepare('SELECT id, species, lastWatered FROM plants WHERE nextCheck IS NULL').all()
-    const due = db.prepare('UPDATE plants SET nextCheck = ? WHERE id = ?')
-    for (const plant of waiting as { id: number; species: string; lastWatered: string | null }[]) {
+    for (const plant of listPlants(db)) {
       if (speciesKey(plant.species) !== speciesKey(name)) continue
-      due.run(plant.lastWatered === today ? addDays(today, 1) : today, plant.id)
+      const nextCheck =
+        plant.nextCheck === null
+          ? plant.lastWatered === today
+            ? addDays(today, 1)
+            : today
+          : old
+            ? correctedCheck(plant, old, plant, p, today)
+            : plant.nextCheck
+      setPlant(db, plant.id, { nextCheck })
     }
   })()
 }

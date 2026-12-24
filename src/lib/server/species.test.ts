@@ -60,11 +60,37 @@ it('does not ask again today about a waiting plant that was watered today', () =
   expect(nextChecks()).toEqual(['2027-01-01', '2026-12-31'])
 })
 
-it('leaves check dates alone when a profile is edited, and keeps one row per species', () => {
+it('leaves the check date of a never watered plant alone when a profile is edited, and keeps one row per species', () => {
   addPlant('Testus fern')
   saveProfile(db, fern, '2026-12-24')
   saveProfile(db, { ...fern, species: 'testus fern', summerDays: 8 }, '2026-12-30')
   expect(nextChecks()).toEqual(['2026-12-24'])
   expect(getProfile(db, 'Testus fern')?.summerDays).toBe(8)
   expect(db.prepare('SELECT count(*) FROM species').pluck().get()).toBe(1)
+})
+
+/** A fern plant in a 15 cm pot: checked every 9 days in winter. */
+function watched(lastWatered: string, nextCheck: string): void {
+  addPlant('Testus fern', nextCheck)
+  db.prepare('UPDATE plants SET lastWatered = ? WHERE id = (SELECT max(id) FROM plants)').run(lastWatered)
+}
+
+it('brings the next check forward when a corrected profile asks for it, never back', () => {
+  saveProfile(db, { ...fern, winterDays: 30 }, '2026-12-01')
+  watched('2026-12-20', '2027-01-19') // to lastWatered + 9
+  watched('2026-12-01', '2026-12-31') // long past that: today
+  watched('2026-12-24', '2027-01-23') // watered today
+  watched('2026-12-01', '2026-12-10') // overdue already
+  saveProfile(db, fern, '2026-12-24')
+  const soon = ['2026-12-29', '2026-12-24', '2027-01-02', '2026-12-10']
+  expect(nextChecks()).toEqual(soon)
+  saveProfile(db, { ...fern, winterDays: 30 }, '2026-12-24')
+  expect(nextChecks()).toEqual(soon)
+})
+
+it('leaves a postponed check alone when the edit does not shorten the interval', () => {
+  saveProfile(db, fern, '2026-12-01')
+  watched('2026-12-01', '2026-12-27')
+  saveProfile(db, { ...fern, tips: 'New tip.' }, '2026-12-24')
+  expect(nextChecks()).toEqual(['2026-12-27'])
 })

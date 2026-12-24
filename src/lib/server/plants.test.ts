@@ -166,6 +166,26 @@ it('waits until tomorrow when the species of a plant watered today changes', () 
   expect(getPlant(db, id)?.nextCheck).toBe('2026-12-25')
 })
 
+it.each([
+  [{ potCm: '8' }, '2026-12-27'], // 7 days after lastWatered
+  [{ material: 'terracotta' }, '2026-12-27'],
+  [{ drainage: false }, '2026-12-29'], // shorter only because learning starts over
+] as const)('starts learning over after repotting (%o)', (change, nextCheck) => {
+  saveProfile(db, fern, TODAY)
+  const id = add()
+  set(id, "learned = 1.5, wetStreak = 2, dryStreak = 1, lastWatered = '2026-12-20', nextCheck = '2027-01-03'")
+  updatePlant(db, id, input(change as Partial<typeof values>), TODAY)
+  expect(getPlant(db, id)).toMatchObject({ learned: 1, wetStreak: 0, dryStreak: 0, nextCheck })
+})
+
+it('never moves the next check later after an edit', () => {
+  saveProfile(db, fern, TODAY)
+  const id = add()
+  set(id, "lastWatered = '2026-12-20', nextCheck = '2026-12-29'")
+  updatePlant(db, id, input({ potCm: '40' }), TODAY)
+  expect(getPlant(db, id)?.nextCheck).toBe('2026-12-29')
+})
+
 it('keeps what was learned on other edits', () => {
   saveProfile(db, fern, TODAY)
   const id = add()

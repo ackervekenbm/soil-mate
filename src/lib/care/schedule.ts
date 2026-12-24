@@ -54,6 +54,21 @@ export function nextCheckAfter(p: Plant, s: Profile, from: string): string {
   return next < cap ? next : cap
 }
 
+/**
+ * The next check after a plant or its profile was corrected. A shorter interval brings it forward,
+ * to today at the soonest (tomorrow when watered today). It never moves later.
+ */
+export function correctedCheck(old: Plant, oldProfile: Profile, p: Plant, s: Profile, today: string): string | null {
+  const { nextCheck, lastWatered } = p
+  if (nextCheck === null || lastWatered === null) return nextCheck
+  const due = nextCheckAfter(p, s, lastWatered)
+  // Not for any other edit: a check postponed by "still wet" or "later" stays.
+  if (due >= nextCheckAfter(old, oldProfile, lastWatered)) return nextCheck
+  const soonest = lastWatered === today ? addDays(today, 1) : today
+  const to = due > soonest ? due : soonest
+  return to < nextCheck ? to : nextCheck
+}
+
 /** An amount of water, as a page says it. */
 export const amount = (ml: number) => (ml >= LARGE_ML ? `${(ml / 1000).toFixed(1)} litres` : `${ml} ml`)
 
