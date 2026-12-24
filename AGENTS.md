@@ -32,13 +32,16 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   the request or function, never at the top of a module (a build must not create
   a database). `init` in `src/hooks.server.ts` opens it at startup. Tables go in
   `SCHEMA` in that file. Tests open their own with `openDb(tempDir)`.
-- Dates are local `YYYY-MM-DD` strings in `TZ`: use `today` and `addDays` from
+- Dates are local `YYYY-MM-DD` strings in `TZ`: routes get today's from
+  `localToday()` in `#lib/server/env.ts`; add days with `addDays` from
   `#lib/care/dates.ts`.
 - Settings are environment variables, read with `env()` from
   `#lib/server/env.ts`: `DATA_DIR` (default `./data`), `TZ` (default
   `Europe/Brussels`), `ORIGIN` (the app's address).
 - There is no login, so `handle` in `src/hooks.server.ts` answers only to
-  `localhost`, IP addresses and the host name in `ORIGIN` (DNS rebinding).
+  `localhost`, IP addresses and the host name in `ORIGIN` (DNS rebinding). With
+  `ORIGIN` set, a `GET` for another of those is redirected to `ORIGIN` (not
+  `/healthz`), so a reverse proxy has to pass the `Host` header on.
 
 ## Copyright headers
 

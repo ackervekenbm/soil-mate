@@ -13,8 +13,21 @@ export const init: ServerInit = () => {
 }
 
 export const handle: Handle = ({ event, resolve }) => {
-  if (!isAllowedHost(event.request.headers.get('host') ?? '', env('ORIGIN', ''))) {
+  const host = event.request.headers.get('host') ?? ''
+  const origin = env('ORIGIN', '')
+  if (!isAllowedHost(host, origin)) {
     return new Response('Unknown host name. Set ORIGIN to the address you open Soil Mate with.', { status: 403 })
+  }
+  // SvelteKit refuses form posts from any address but ORIGIN, so send pages there.
+  if (origin && event.request.method === 'GET' && event.url.pathname !== '/healthz') {
+    const target = new URL(origin)
+    // `event.url` is already built on ORIGIN; only the Host header says which address was opened.
+    if (URL.parse(`${target.protocol}//${host}`)?.host !== target.host) {
+      return new Response(null, {
+        status: 302,
+        headers: { location: target.origin + event.url.pathname + event.url.search },
+      })
+    }
   }
   return resolve(event)
 }
