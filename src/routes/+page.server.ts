@@ -5,6 +5,7 @@ import { warning, watering } from '#lib/care/schedule.ts'
 import { answerForm } from '#lib/server/answer.ts'
 import { getDb } from '#lib/server/db.ts'
 import { localToday } from '#lib/server/env.ts'
+import { photoVersion } from '#lib/server/photos.ts'
 import { duePlants, feedingRound, listPlants } from '#lib/server/plants.ts'
 import { getProfile } from '#lib/server/species.ts'
 import type { Actions, PageServerLoad } from './$types'
@@ -16,6 +17,7 @@ export const load: PageServerLoad = () => {
     const profile = getProfile(db, plant.species)! // a plant with a check date has a profile
     return {
       plant,
+      photo: photoVersion(db, plant),
       question: profile.check,
       wateredToday: plant.lastWatered === today,
       watering: plant.awaitingWater ? watering(plant, profile, today) : null,

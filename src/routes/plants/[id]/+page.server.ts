@@ -1,13 +1,14 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { error, redirect } from '@sveltejs/kit'
+import { error, fail, redirect } from '@sveltejs/kit'
 import { resolve } from '$app/paths'
 import { warning, waterMl, watering } from '#lib/care/schedule.ts'
 import { diagnose, SYMPTOMS, type Soil, type Symptom } from '#lib/care/symptoms.ts'
 import { answerForm } from '#lib/server/answer.ts'
 import { getDb } from '#lib/server/db.ts'
 import { localToday } from '#lib/server/env.ts'
+import { chosenPhoto, photoVersion, savePhoto } from '#lib/server/photos.ts'
 import { deletePlant, getPlant, history } from '#lib/server/plants.ts'
 import { getProfile } from '#lib/server/species.ts'
 import type { Actions, PageServerLoad } from './$types'
@@ -28,6 +29,7 @@ export const load: PageServerLoad = ({ params, url }) => {
   const profile = getProfile(db, plant.species)
   return {
     plant,
+    photo: photoVersion(db, plant),
     profile,
     due: plant.nextCheck !== null && plant.nextCheck <= today,
     wateredToday: plant.lastWatered === today,
@@ -41,6 +43,14 @@ export const load: PageServerLoad = ({ params, url }) => {
 
 export const actions = {
   answer: async ({ request }) => answerForm(getDb(), await request.formData(), localToday()),
+  photo: async ({ params, request }) => {
+    const db = getDb()
+    const plant = getPlant(db, Number(params.id))
+    if (!plant) error(404, 'There is no such plant. It may have been deleted.')
+    const { photo, error: problem } = await chosenPhoto(await request.formData())
+    if (!photo || problem) return fail(400, { photoError: problem ?? 'Choose a photo first.' })
+    await savePhoto(db, plant.id, photo)
+  },
   delete: ({ params }) => {
     deletePlant(getDb(), Number(params.id))
     redirect(303, resolve('/plants'))

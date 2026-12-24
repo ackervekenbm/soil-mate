@@ -7,6 +7,7 @@ import { speciesKey } from '../care/research.ts'
 import { feedDue } from '../care/schedule.ts'
 import type { Plant } from '../care/types.ts'
 import type { Db } from './db.ts'
+import { removePhoto } from './photos.ts'
 import { getProfile } from './species.ts'
 
 const HISTORY_SIZE = 50
@@ -163,9 +164,10 @@ export function updatePlant(db: Db, id: number, input: PlantInput, today: string
   })()
 }
 
-/** Its history goes with it. */
+/** Its history and photo go with it. */
 export function deletePlant(db: Db, id: number): void {
-  db.prepare('DELETE FROM plants WHERE id = ?').run(id)
+  // Only for a row that was there, so that no other id ever reaches the file system.
+  if (db.prepare('DELETE FROM plants WHERE id = ?').run(id).changes) removePhoto(db, id)
 }
 
 export interface Event {

@@ -6,6 +6,7 @@ import { resolve } from '$app/paths'
 import { problems } from '#lib/care/research.ts'
 import { getDb } from '#lib/server/db.ts'
 import { localToday } from '#lib/server/env.ts'
+import { chosenPhoto, savePhoto } from '#lib/server/photos.ts'
 import { getPlant, parsePlant, readValues, speciesNames, toValues, updatePlant } from '#lib/server/plants.ts'
 import type { Actions, PageServerLoad } from './$types'
 
@@ -23,9 +24,15 @@ export const load: PageServerLoad = ({ params }) => {
 export const actions = {
   default: async ({ params, request }) => {
     const { id } = find(params.id)
-    const values = readValues(await request.formData())
+    const form = await request.formData()
+    const values = readValues(form)
     const result = parsePlant(values)
-    if (!result.success) return fail(400, { values, errors: problems(result.error) })
+    const { photo, error: problem } = await chosenPhoto(form)
+    if (!result.success || problem) {
+      const errors = [...(result.success ? [] : problems(result.error)), ...(problem ? [problem] : [])]
+      return fail(400, { values, errors })
+    }
+    if (photo) await savePhoto(getDb(), id, photo)
     updatePlant(getDb(), id, result.data, localToday())
     redirect(303, resolve('/plants/[id]', { id: String(id) }))
   },

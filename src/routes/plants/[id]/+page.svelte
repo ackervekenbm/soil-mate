@@ -2,8 +2,11 @@
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
+  import { enhance } from '$app/forms'
   import { resolve } from '$app/paths'
   import AnswerButtons from '#lib/components/AnswerButtons.svelte'
+  import PhotoInput from '#lib/components/PhotoInput.svelte'
+  import PlantPhoto from '#lib/components/PlantPhoto.svelte'
   import { niceDate } from '#lib/care/dates.ts'
   import { SYMPTOMS } from '#lib/care/symptoms.ts'
   import { speciesPath } from '#lib/speciesPath.ts'
@@ -28,6 +31,7 @@
 
 <h1>{plant.name}</h1>
 <p>{plant.species}, {plant.room}</p>
+<PlantPhoto id={plant.id} name={plant.name} version={data.photo} />
 <p><a href={resolve('/plants/[id]/edit', { id: String(plant.id) })}>Edit</a></p>
 
 {#if form?.message}
@@ -146,6 +150,15 @@
 {:else}
   <p>I don't know this species yet. <a href={resolve('/research')}>Do the research</a></p>
 {/if}
+
+<h2>Photo</h2>
+{#if form?.photoError}
+  <p role="alert">{form.photoError}</p>
+{/if}
+<form method="POST" action="?/photo" enctype="multipart/form-data" {@attach enhance()}>
+  <PhotoInput label={data.photo ? 'Replace the photo' : 'Add a photo'} required />
+  <p><button>Save the photo</button></p>
+</form>
 
 <h2>Delete</h2>
 <details>

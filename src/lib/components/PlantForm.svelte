@@ -3,6 +3,9 @@
 
 <script lang="ts">
   import { enhance } from '$app/forms'
+  import Identify from '#lib/components/Identify.svelte'
+  import PhotoInput from '#lib/components/PhotoInput.svelte'
+  import type { Suggestion } from '#lib/server/plantnet.ts'
   import type { PlantValues } from '#lib/server/plants.ts'
 
   interface Props {
@@ -11,8 +14,19 @@
     species: string[]
     button: string
     savedDripMl?: string // the plant's slow drip as stored
+    canIdentify?: boolean // given on the add form only
   }
-  let { values, errors, species, button, savedDripMl = '' }: Props = $props()
+  let { values, errors, species, button, savedDripMl = '', canIdentify }: Props = $props()
+
+  let adding = $derived(canIdentify !== undefined)
+  let photos = $state.raw<File[]>([])
+  let form: HTMLFormElement
+
+  function pick({ species, commonName }: Suggestion) {
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement
+    field('species').value = species
+    if (!field('name').value.trim()) field('name').value = (commonName ?? species).slice(0, 60)
+  }
 </script>
 
 {#if errors}
@@ -24,7 +38,19 @@
   </ul>
 {/if}
 
-<form method="POST" {@attach enhance()}>
+<form method="POST" enctype="multipart/form-data" bind:this={form} {@attach enhance()}>
+  <PhotoInput
+    label={adding ? 'Photos, 1 to 3: a close-up of a leaf or flower works best' : 'New photo, if you like'}
+    many={adding}
+    bind:photos
+  />
+  {#if canIdentify}
+    {#key photos}
+      <Identify {photos} onpick={pick} />
+    {/key}
+  {:else if adding}
+    <p>Recognising the plant from its photo needs a free Pl@ntNet key.</p>
+  {/if}
   <p><label>Name you give this plant <input name="name" maxlength="60" required value={values.name} /></label></p>
   <p>
     <label>Species <input name="species" list="species" maxlength="200" required value={values.species} /></label>

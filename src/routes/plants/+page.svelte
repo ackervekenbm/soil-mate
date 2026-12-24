@@ -3,6 +3,7 @@
 
 <script lang="ts">
   import { resolve } from '$app/paths'
+  import PlantPhoto from '#lib/components/PlantPhoto.svelte'
   import { niceDate } from '#lib/care/dates.ts'
   import type { PageProps } from './$types'
 
@@ -19,6 +20,7 @@
 <ul>
   {#each data.plants as plant (plant.id)}
     <li>
+      <PlantPhoto id={plant.id} name={plant.name} version={plant.photo} small />
       <a href={resolve('/plants/[id]', { id: String(plant.id) })}>{plant.name}</a>
       ({plant.species}, {plant.room}):
       {plant.nextCheck ? `next check ${niceDate(plant.nextCheck)}` : 'needs research'}

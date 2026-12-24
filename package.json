@@ -20,7 +20,7 @@
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:watch": "vitest",
-    "start": "node build"
+    "start": "BODY_SIZE_LIMIT=10M node build"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

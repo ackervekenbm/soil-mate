@@ -22,7 +22,7 @@ devDependency, because adapter-node bundles those into `build/`.
 npm run dev          # Vite dev server on :5186
 npm run build        # typecheck, lint, then build:app
 npm run build:app    # only the app build, into build/
-npm start            # node build (PORT, HOST, ORIGIN, DATA_DIR, TZ)
+npm start            # node build (PORT, HOST, ORIGIN, DATA_DIR, TZ, PLANTNET_API_KEY)
 npm run test:watch   # vitest in watch mode
 npm run lint:fix     # eslint --fix
 ```
@@ -31,6 +31,10 @@ npm run lint:fix     # eslint --fix
 database does. adapter-node assumes `https` unless `ORIGIN` says otherwise, so
 over plain http, set `ORIGIN` or form posts are refused. With `ORIGIN` set,
 pages opened at another address show a link to it.
+
+adapter-node refuses request bodies over 512 kB, too small for photos, so
+`npm start` sets `BODY_SIZE_LIMIT=10M`. Any other way of starting the app (a
+Dockerfile, a service file, `node build` by hand) has to set it too.
 
 ## Tests
 

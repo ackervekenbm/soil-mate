@@ -4,6 +4,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import AnswerButtons from '#lib/components/AnswerButtons.svelte'
+  import PlantPhoto from '#lib/components/PlantPhoto.svelte'
   import { niceDate } from '#lib/care/dates.ts'
   import type { PageProps } from './$types'
 
@@ -24,9 +25,10 @@
   <p>Feeding round: {data.round.done} of {data.round.total} done</p>
 {/if}
 
-{#each data.due as { plant, question, wateredToday, watering, warning } (plant.id)}
+{#each data.due as { plant, photo, question, wateredToday, watering, warning } (plant.id)}
   <section id="plant-{plant.id}">
     <h2><a href={resolve('/plants/[id]', { id: String(plant.id) })}>{plant.name}</a> ({plant.room})</h2>
+    <PlantPhoto id={plant.id} name={plant.name} version={photo} small />
     {#if wateredToday}
       <p>You watered it today.</p>
     {/if}

@@ -44,12 +44,21 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   edit) and `#lib/server/answer.ts`. An answer is one transaction and returns
   null, changing nothing, when out of date, so every answer form posts the
   `checkDate` it was rendered with. `events` rows are the plant's history.
-- Forms work without JavaScript; `{@attach enhance()}` comes on top. Only a
+- **Photos:** `#lib/server/photos.ts`, one JPEG per plant at
+  `<DATA_DIR>/photos/<plantId>.jpg`, at most 3 MB. `PhotoInput.svelte` shrinks
+  them in the browser (which also strips location data); the server only checks
+  size and magic bytes. Show one with `PlantPhoto.svelte` and `photoVersion`.
+- **Identification:** `POST /identify` (multipart `images`) asks Pl@ntNet through
+  `#lib/server/plantnet.ts`. Its address holds the key: never log or pass on a
+  raw error from that call.
+- Forms work without JavaScript (identification is the exception);
+  `{@attach enhance()}` comes on top. Only a
   success reloads the page's data, so a stale answer is not a `fail`.
 - Show dates with `niceDate` from `#lib/care/dates.ts`.
 - Settings are environment variables, read with `env()` from
   `#lib/server/env.ts`: `DATA_DIR` (default `./data`), `TZ` (default
-  `Europe/Brussels`), `ORIGIN` (the app's address).
+  `Europe/Brussels`), `ORIGIN` (the app's address), `PLANTNET_API_KEY` (free
+  Pl@ntNet key; without it photos are only stored).
 - There is no login, so `handle` in `src/hooks.server.ts` answers only to
   `localhost`, IP addresses and the host name in `ORIGIN` (DNS rebinding).
 - SvelteKit refuses form posts from any address but `ORIGIN`, so the root layout
