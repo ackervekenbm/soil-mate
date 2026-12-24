@@ -18,8 +18,8 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
 - Update the README and these docs in the same PR as the change they describe.
 - Never commit plans, specs, mockups or working screenshots.
 - **Private data:** never commit databases, photos of a real home, `.env` files,
-  API keys or tokens. `.gitignore` covers `data/`, `*.db*` and `.env*`; keep it
-  that way. Tests and fixtures use made-up plants only
+  API keys or tokens. `.gitignore` covers `data/`, `*.db*` and `.env*` (all but
+  `.env.example`); keep it that way. Tests and fixtures use made-up plants only
   (`research-answers.json` holds public care facts about three species).
 
 ## Code
@@ -78,6 +78,8 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   (0 to 23, default 9).
 - **About page:** `define` in `vite.config.ts` puts `COMMIT_SHA`, `BUILD_TIME` and
   `GITHUB_REPOSITORY` into the build; without them it says "development build".
+- A new setting goes in `docker-compose.yml`, `.env.example`, the OMV guide and
+  `docs/deploy/operations.md` too.
 - There is no login, so `handle` in `src/hooks.server.ts` answers only to
   `localhost`, IP addresses and the host name in `ORIGIN` (DNS rebinding).
 - SvelteKit refuses form posts from any address but `ORIGIN`, so the root layout
@@ -104,5 +106,5 @@ once `git add`ed).
 ## Read before you work on
 
 - Issues, branches, commits, PRs: [docs/agents/git-workflow.md](docs/agents/git-workflow.md)
-- README, docs, plans: [docs/agents/documentation.md](docs/agents/documentation.md)
-- Scripts, dependencies, tests, CI: [docs/agents/build-and-release.md](docs/agents/build-and-release.md)
+- README, docs, plans, banner, screenshots: [docs/agents/documentation.md](docs/agents/documentation.md)
+- Scripts, dependencies, tests, CI, Docker, deployment: [docs/agents/build-and-release.md](docs/agents/build-and-release.md)

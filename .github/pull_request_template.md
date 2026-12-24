@@ -13,6 +13,11 @@ Fixes #
 - [ ] 📖 Docs updated, or not affected
   - [ ] README
   - [ ] AGENTS.md files and `docs/agents/`
+  - [ ] `docs/deploy/`
+- [ ] 🎨 Visuals up to date
+  - [ ] Banner
+  - [ ] Screenshots of changed screens
+  - [ ] Screenshots of new screens or views
 - [ ] 🔒 Nothing private
   - [ ] Made-up plants and photos only
   - [ ] No databases, photos, keys or tokens

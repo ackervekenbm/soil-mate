@@ -30,8 +30,8 @@ gh issue create --title "<what>" --body "..."   # → gives an issue number
 
 - `main` is protected (ruleset `main-branch-protection`): **no direct pushes**,
   linear history, and every change lands via a pull request and a **squash
-  merge** (the only merge method). Required check: `check`, on a
-  branch that is up to date with `main` (the PR's **Update branch** button, or
+  merge** (the only merge method). Required checks: `check` and
+  `smoke`, on a branch that is up to date with `main` (the PR's **Update branch** button, or
   a rebase).
 - Order: branch → implement → update README/docs → `npm run build && npm test` → push → `gh pr create`.
 - **Merge your own PR only when the maintainer asks.** Otherwise hand it over

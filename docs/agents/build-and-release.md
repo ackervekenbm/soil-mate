@@ -1,6 +1,6 @@
 # Build and release
 
-For scripts, dependencies, tests and CI.
+For scripts, dependencies, tests, CI, the Docker image and deployment.
 
 ## Installs
 
@@ -26,6 +26,7 @@ npm start            # node build (PORT, HOST, ORIGIN, DATA_DIR, TZ, PLANTNET_AP
                      #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, REMINDER_HOUR)
 npm run test:watch   # vitest in watch mode
 npm run lint:fix     # eslint --fix
+npm run seed -- <dir> # made-up plants into an empty data folder
 npm run icons        # regenerate the icons in static/ from scripts/gen-icons.mjs
 ```
 
@@ -52,17 +53,36 @@ Tests sit next to the code they test (`foo.ts` -> `foo.test.ts`; in
 `src/routes/`, without the `+`) and run in node. They never call the network:
 `fetch` is injected.
 
-## CI
+## CI and Docker
 
 - `.github/workflows/ci.yml` — job `check`: `npm ci`, `npm run build`,
-  `npm test` on every PR and on `main`. It is the required check.
-- Actions are pinned by SHA.
+  `npm test` on every PR and on `main`.
+- `.github/workflows/docker-build.yml` — job `smoke` on every PR: builds the
+  image and boots it with no settings (health, Today page, immutable assets,
+  unknown host refused), checks that the app runs as `node` (uid 1000), takes
+  over a root-owned volume and runs as `--user 1000:1000`; with `ORIGIN` set, a
+  form post adds a plant with a 2 MB photo that a new container still has. On
+  `main`, native amd64 + arm64 builds are merged into
+  `ghcr.io/ackervekenbm/soil-mate:latest` and `:<sha7>`. A file the image is
+  built from must be in the workflow's `paths`.
+- `check` and `smoke` are the required checks. Actions are pinned by SHA.
+- The image: a two-stage `Dockerfile`, production dependencies only, data in
+  `/app/data`, port `3000`, `HEALTHCHECK` on `/healthz`,
+  `BODY_SIZE_LIMIT=10M`. `docker-entrypoint.sh` (installed as
+  `soil-mate-entrypoint`) hands the data folder to `node` and drops root with
+  `su-exec`. Keep `.dockerignore` excluding `data/`.
+- Deployment docs: one guide per route in `docs/deploy/` (`README.md` picks the
+  route and states the contract they share), with `operations.md`, `https.md`
+  and `troubleshooting.md`.
 
 ## Dependabot
 
 - Every `updates:` entry in `.github/dependabot.yml` assigns its PRs to
   `ackervekenbm` (`assignees`), so each Dependabot PR notifies the maintainer.
   Keep it on any entry you add.
+- Dependabot watches npm (grouped), GitHub Actions and the digest-pinned
+  `node:22-alpine` base image (Node majors are ignored there).
+- Dependabot security updates and secret scanning are on.
 - npm updates are grouped. Majors stay enabled, except `typescript`
   (typescript-eslint supports it only below 6.1); lift that once it supports
   TypeScript 7.
