@@ -1,0 +1,25 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { describe, expect, it } from 'vitest';
+import { addDays, today } from '#lib/care/dates.ts';
+
+describe('today', () => {
+  it('is the date in the given time zone, not in UTC', () => {
+    expect(today('Europe/Brussels', new Date('2026-06-30T22:30:00Z'))).toBe('2026-07-01');
+    expect(today('UTC', new Date('2026-06-30T22:30:00Z'))).toBe('2026-06-30');
+    expect(today('Europe/Brussels', new Date('2026-01-01T22:30:00Z'))).toBe('2026-01-01');
+  });
+});
+
+describe('addDays', () => {
+  it.each([
+    ['2026-01-31', 1, '2026-02-01'],
+    ['2026-12-31', 1, '2027-01-01'],
+    ['2028-02-28', 1, '2028-02-29'],
+    ['2026-03-28', 2, '2026-03-30'], // across the switch to summer time
+    ['2026-03-01', -1, '2026-02-28'],
+  ])('%s + %i is %s', (date, n, result) => {
+    expect(addDays(date, n)).toBe(result);
+  });
+});

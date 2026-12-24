@@ -1,0 +1,62 @@
+# Soil Mate
+
+A self-hosted **houseplant-care** app. One SvelteKit 3 (Svelte 5, TypeScript)
+package: pages and endpoints in `src/routes/`, pure care logic in
+`src/lib/care/`, server code (SQLite through better-sqlite3) in
+`src/lib/server/`.
+
+## Verify every change
+
+```bash
+npm run build && npm test   # typecheck, lint, app build, then vitest
+```
+
+## Always
+
+- Create a GitHub issue before starting work; one issue, one branch, one PR.
+- Never push to `main`, and merge your own PR only when the maintainer asks.
+- Update the README and these docs in the same PR as the change they describe.
+- Never commit plans, specs, mockups or working screenshots.
+- **Private data:** never commit databases, photos of a real home, `.env` files,
+  API keys or tokens. `.gitignore` covers `data/`, `*.db*` and `.env*`; keep it
+  that way. Tests and fixtures use made-up plants only.
+
+## Code
+
+- SvelteKit 3 is newer than most examples: check
+  `https://svelte.dev/docs/kit/<page>/llms.txt` before using an API. The adapter
+  and compiler options are in `vite.config.ts` (there is no `svelte.config.js`).
+- Import from `src/lib/` as `#lib/...`, with the file extension
+  (`#lib/care/dates.ts`).
+- **Database:** routes and hooks call `getDb()` from `#lib/server/db.ts`, inside
+  the request or function, never at the top of a module (a build must not create
+  a database). `init` in `src/hooks.server.ts` opens it at startup. Tables go in
+  `SCHEMA` in that file. Tests open their own with `openDb(tempDir)`.
+- Dates are local `YYYY-MM-DD` strings in `TZ`: use `today` and `addDays` from
+  `#lib/care/dates.ts`.
+- Settings are environment variables, read with `env()` from
+  `#lib/server/env.ts`: `DATA_DIR` (default `./data`), `TZ` (default
+  `Europe/Brussels`), `ORIGIN` (the app's address).
+- There is no login, so `handle` in `src/hooks.server.ts` answers only to
+  `localhost`, IP addresses and the host name in `ORIGIN` (DNS rebinding).
+
+## Copyright headers
+
+The licence is AGPL-3.0-or-later (`LICENSE`). Every tracked `.ts`, `.js`, `.mjs`,
+`.css` and `.svelte` file starts with
+
+```ts
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+```
+
+(a `/* … */` block in CSS, `<!-- … -->` in Svelte, after a shebang in scripts).
+`npm run lint` runs `scripts/check-headers.mjs`, which fails on a tracked file
+without it; `node scripts/check-headers.mjs --fix` adds it (files are checked
+once `git add`ed).
+
+## Read before you work on
+
+- Issues, branches, commits, PRs: [docs/agents/git-workflow.md](docs/agents/git-workflow.md)
+- README, docs, plans: [docs/agents/documentation.md](docs/agents/documentation.md)
+- Scripts, dependencies, tests, CI: [docs/agents/build-and-release.md](docs/agents/build-and-release.md)

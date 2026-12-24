@@ -1,0 +1,53 @@
+# Build and release
+
+For scripts, dependencies, tests and CI.
+
+## Installs
+
+Needs Node 22.17 or newer. Installs are **script-free**: `.npmrc` sets
+`ignore-scripts=true`. `better-sqlite3` ships `prebuilds/<platform>.node` (glibc
++ musl, amd64 + arm64), so nothing needs compiling, but npm would otherwise run
+its legacy implicit `node-gyp rebuild` on every install, which wants
+python3/make/g++ and discards the shipped binary. A dependency that genuinely
+needs an install script cannot be added without revisiting `.npmrc`. It also
+skips `prepare` and `pre`/`post` scripts, so `typecheck` runs `svelte-kit sync`
+itself.
+
+`better-sqlite3` and `zod` are the only `dependencies`; everything else is a
+devDependency, because adapter-node bundles those into `build/`.
+
+## Scripts
+
+```bash
+npm run dev          # Vite dev server on :5186
+npm run build        # typecheck, lint, then build:app
+npm run build:app    # only the app build, into build/
+npm start            # node build (PORT, HOST, ORIGIN, DATA_DIR, TZ)
+npm run test:watch   # vitest in watch mode
+npm run lint:fix     # eslint --fix
+```
+
+`npm start` listens on port 3000 and answers `/healthz` with 200 while the
+database does. adapter-node assumes `https` unless `ORIGIN` says otherwise, so
+over plain http, set `ORIGIN` or form posts are refused.
+
+## Tests
+
+Tests sit next to the code they test (`foo.ts` -> `foo.test.ts`; in
+`src/routes/`, without the `+`) and run in node. They never call the network:
+`fetch` is injected.
+
+## CI
+
+- `.github/workflows/ci.yml` — job `check`: `npm ci`, `npm run build`,
+  `npm test` on every PR and on `main`. It is the required check.
+- Actions are pinned by SHA.
+
+## Dependabot
+
+- Every `updates:` entry in `.github/dependabot.yml` assigns its PRs to
+  `ackervekenbm` (`assignees`), so each Dependabot PR notifies the maintainer.
+  Keep it on any entry you add.
+- npm updates are grouped. Majors stay enabled, except `typescript`
+  (typescript-eslint supports it only below 6.1); lift that once it supports
+  TypeScript 7.

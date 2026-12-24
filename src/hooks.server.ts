@@ -1,0 +1,20 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
+import { getDb } from '#lib/server/db.ts';
+import { env } from '#lib/server/env.ts';
+import { isAllowedHost } from '#lib/server/guard.ts';
+
+export const init: ServerInit = () => {
+  const db = getDb();
+  // adapter-node emits this on SIGTERM and SIGINT; closing folds the WAL back into the database file.
+  process.on('sveltekit:shutdown', () => db.close());
+};
+
+export const handle: Handle = ({ event, resolve }) => {
+  if (!isAllowedHost(event.request.headers.get('host') ?? '', env('ORIGIN', ''))) {
+    return new Response('Unknown host name. Set ORIGIN to the address you open Soil Mate with.', { status: 403 });
+  }
+  return resolve(event);
+};
