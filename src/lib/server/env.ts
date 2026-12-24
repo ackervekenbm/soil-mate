@@ -8,7 +8,10 @@ export function env(name: string, fallback: string): string {
   return process.env[name] || fallback
 }
 
+/** Where the plants are. */
+export const timeZone = () => env('TZ', 'Europe/Brussels')
+
 /** Today's date where the plants are. */
 export function localToday(): string {
-  return today(env('TZ', 'Europe/Brussels'))
+  return today(timeZone())
 }

@@ -45,9 +45,12 @@
   {@render children()}
 </main>
 
+<footer><a href={resolve('/about')}>About Soil Mate</a></footer>
+
 <style>
   header,
-  main {
+  main,
+  footer {
     max-width: 68rem;
     margin: 0 auto;
     padding: 0.75rem max(1rem, env(safe-area-inset-right)) 0.75rem max(1rem, env(safe-area-inset-left));
@@ -55,9 +58,6 @@
   header {
     padding-top: calc(0.75rem + env(safe-area-inset-top));
     padding-bottom: 0;
-  }
-  main {
-    padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom) + 1rem);
   }
   .brand {
     display: inline-flex;
@@ -68,6 +68,17 @@
     font: 700 1.1rem var(--rounded);
     text-decoration: none;
   }
+  footer {
+    padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom) + 1rem);
+    text-align: center;
+  }
+  footer a {
+    display: inline-block;
+    padding: 0.7rem;
+    color: var(--quiet);
+    font-size: 0.95rem;
+  }
+
   nav {
     --seed: #a98f6f;
     --sprout: #a4d285;
@@ -135,6 +146,9 @@
     nav a {
       min-width: 7rem;
       color: inherit;
+    }
+    footer {
+      padding-bottom: 1.5rem;
     }
   }
 

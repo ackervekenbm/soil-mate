@@ -15,5 +15,11 @@ export default defineConfig({
       adapter: adapter(),
     }),
   ],
+  // For the About page. The image build passes these; a local build is a development build.
+  define: {
+    __BUILD_SHA__: JSON.stringify(process.env.COMMIT_SHA || 'dev'),
+    __BUILD_TIME__: JSON.stringify(process.env.BUILD_TIME || ''),
+    __REPO__: JSON.stringify(process.env.GITHUB_REPOSITORY || 'ackervekenbm/soil-mate'),
+  },
   test: { include: ['src/**/*.test.ts'] },
 })

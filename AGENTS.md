@@ -34,8 +34,8 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   a database). `init` in `src/hooks.server.ts` opens it at startup. Tables go in
   `SCHEMA` in that file. Tests open their own with `openDb(tempDir)`.
 - Dates are local `YYYY-MM-DD` strings in `TZ`: routes get today's from
-  `localToday()` in `#lib/server/env.ts`; add days with `addDays` from
-  `#lib/care/dates.ts`.
+  `localToday()` in `#lib/server/env.ts` (`timeZone()` has the
+  default); add days with `addDays` from `#lib/care/dates.ts`.
 - **Species profiles:** pasted, approved and hand-typed ones all pass
   `profileSchema` in `#lib/care/research.ts`. Pasted text is untrusted: keep its
   size limits, render it as text only and link only `https://`. Species names are
@@ -72,6 +72,8 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   Pl@ntNet key; without it photos are only stored), `TELEGRAM_BOT_TOKEN` and
   `TELEGRAM_CHAT_ID` (without both there is no daily message), `REMINDER_HOUR`
   (0 to 23, default 9).
+- **About page:** `define` in `vite.config.ts` puts `COMMIT_SHA`, `BUILD_TIME` and
+  `GITHUB_REPOSITORY` into the build; without them it says "development build".
 - There is no login, so `handle` in `src/hooks.server.ts` answers only to
   `localhost`, IP addresses and the host name in `ORIGIN` (DNS rebinding).
 - SvelteKit refuses form posts from any address but `ORIGIN`, so the root layout

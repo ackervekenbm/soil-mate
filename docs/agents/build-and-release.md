@@ -29,6 +29,10 @@ npm run lint:fix     # eslint --fix
 npm run icons        # regenerate the icons in static/ from scripts/gen-icons.mjs
 ```
 
+The About page shows which build is running, from three variables read by
+`npm run build:app`: `COMMIT_SHA`, `BUILD_TIME` (the commit time, strict
+ISO 8601) and `GITHUB_REPOSITORY`. An image build passes them as build arguments.
+
 The logo is drawn once, in `scripts/gen-icons.mjs`; change it there and commit
 what `npm run icons` writes. `static/icons/bot-picture.png` is the Telegram
 bot's profile picture (512 px, safe to cut to a circle).

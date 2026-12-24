@@ -4,7 +4,7 @@
 import { today } from '../care/dates.ts'
 import { feedDue } from '../care/schedule.ts'
 import type { Db } from './db.ts'
-import { env } from './env.ts'
+import { env, timeZone } from './env.ts'
 import { duePlants } from './plants.ts'
 import { getProfile } from './species.ts'
 
@@ -93,7 +93,7 @@ export function startDigest(db: Db): () => Promise<void> {
   if (!/^\d{1,2}$/.test(hour) || Number(hour) > 23) {
     throw new Error(`REMINDER_HOUR must be a whole hour from 0 to 23, not "${hour}".`)
   }
-  const tz = env('TZ', 'Europe/Brussels')
+  const tz = timeZone()
   try {
     hourIn(tz, new Date())
   } catch {
