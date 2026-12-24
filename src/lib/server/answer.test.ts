@@ -406,3 +406,17 @@ it.each([
   expect(undoable(db, id, TODAY)).toBeNull()
   expect(undo(db, id, eventId, TODAY)).toBeNull()
 })
+
+it('waits out the interval of a watering that was never tapped, when the soil is still wet', () => {
+  set("potCm = 30, lastWatered = '2026-12-01'")
+  give('dry')
+  give('stillWet', TOMORROW)
+  expect(plant().nextCheck).toBe('2027-01-06') // 13 days after the day it was found dry
+})
+
+it('learns nothing from still wet on a check planned with the faster season', () => {
+  saveProfile(db, { ...fern, summerDays: 5, winterDays: 20 }, TODAY)
+  set("nextCheck = '2026-10-04', lastWatered = '2026-09-29'")
+  expect(give('stillWet', '2026-10-04')).not.toBeNull()
+  expect(plant()).toMatchObject({ learned: 1, wetStreak: 0 })
+})

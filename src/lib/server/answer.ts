@@ -94,13 +94,19 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): { tex
       return { text, note: `${found} Water it as shown here, then tap Watered.` }
     }
     case 'stillWet': {
-      // Not before the first known watering. And wet soil that was dry days ago has been watered since.
-      const teaches = p.lastWatered !== null && !(p.dryOn !== null && p.dryOn < today)
+      // Wet soil that was found dry days ago has been watered since, without "Watered" being tapped.
+      const forgotten = p.dryOn !== null && p.dryOn < today ? p.dryOn : null
+      // A check planned with the faster season's interval comes early by itself.
+      const early = p.lastWatered !== null && intervalDays(p, s, p.lastWatered) < intervalDays(p, s, today)
+      const teaches = p.lastWatered !== null && !forgotten && !early
       const learned = teaches ? learn(p, STILL_WET_FACTOR) : p.learned
       const days = intervalDays({ ...p, learned }, s, today)
       const recheck = addDays(today, Math.max(RECHECK_MIN_DAYS, Math.round(days * RECHECK_SHARE)))
       const latest = nextCheckAfter({ ...p, learned }, s, today)
-      const nextCheck = recheck < latest ? recheck : latest
+      let nextCheck = recheck < latest ? recheck : latest
+      // Asking sooner than one interval after that watering would only find it wet again.
+      const due = forgotten && nextCheckAfter(p, s, forgotten)
+      if (due && due > nextCheck) nextCheck = due
       update({ dryOn: null, nextCheck, ...(teaches && { learned, wetStreak: p.wetStreak + 1, dryStreak: 0 }) })
       log(db, p.id, today, given.a)
       return { text: `Don't water it. I'll ask again on ${niceDate(nextCheck)}.` }
