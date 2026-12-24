@@ -2,7 +2,8 @@
 
 Part of the [deployment guides](README.md).
 
-The prebuilt image, run from OMV's web UI.
+The prebuilt image, run from OMV's web UI. This guide follows the plugin's
+documentation; it has not been tried on a real OpenMediaVault.
 
 ## What you need
 
@@ -41,7 +42,7 @@ The prebuilt image, run from OMV's web UI.
        restart: unless-stopped
    ```
 
-4. **Environment** (the second text box): put your settings there, one per line,
+4. **Environment** (the box below **File**, saved as the stack's env file): put your settings there, one per line,
    as in [`.env.example`](../../.env.example). At least:
 
    ```

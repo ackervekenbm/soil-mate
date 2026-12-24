@@ -68,6 +68,29 @@ docker compose cp ./soil-mate-backup/. soil-mate:/app/data
 docker compose start
 ```
 
+**Without compose** ([the `docker run` route](docker-image.md#without-compose)),
+back up with:
+
+```bash
+docker stop -t 20 soil-mate
+docker cp soil-mate:/app/data ./soil-mate-backup
+docker start soil-mate
+```
+
+To restore, run this from the folder with your `.env`. `docker volume rm`
+**deletes the current data**:
+
+```bash
+docker stop -t 20 soil-mate
+docker rm soil-mate
+docker volume rm soil-mate-data
+docker create --name soil-mate -p 8186:3000 --env-file .env \
+  -v soil-mate-data:/app/data --stop-timeout 20 --restart unless-stopped \
+  ghcr.io/ackervekenbm/soil-mate:latest
+docker cp ./soil-mate-backup/. soil-mate:/app/data
+docker start soil-mate
+```
+
 ## Updating
 
 Per route: [docker-image.md](docker-image.md#updating),

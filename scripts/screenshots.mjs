@@ -9,6 +9,7 @@
 //   node scripts/screenshots.mjs
 //
 // Playwright is not a dependency on purpose: only this script and the banner need it.
+// The pages use your system font: run this where that one has a bold.
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -24,8 +25,6 @@ const APP = `http://localhost:${PORT}`
 const OUT = resolve('docs/screenshots')
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
 const DESKTOP = { viewport: { width: 1200, height: 960 }, deviceScaleFactor: 1 }
-// A machine without a bold font would draw thin headings. Nunito is in the app's own list of fonts.
-const FONT = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=block'
 const SHOTS = [
   ['today-phone', '/', PHONE, 'light'],
   ['plant-phone', '/plants/1', PHONE, 'light'],
@@ -50,9 +49,6 @@ try {
     const page = await browser.newPage({ ...device, colorScheme, reducedMotion: 'reduce' })
     page.on('pageerror', (error) => console.error('page error:', error.message))
     await page.goto(APP + path, { waitUntil: 'networkidle' })
-    await page.addStyleTag({ url: FONT })
-    await page.addStyleTag({ content: 'body { font-family: Nunito, system-ui, sans-serif }' })
-    await page.evaluate(() => document.fonts.ready)
     // Viewport only, top of the page: the pages scroll on below the fold.
     await page.screenshot({ path: join(OUT, `${name}.png`) })
     console.log('wrote', `${name}.png`)

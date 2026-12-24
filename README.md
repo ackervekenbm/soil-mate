@@ -74,7 +74,9 @@ Open `.env` and set two things:
 docker compose up -d
 ```
 
-Open the address you set, and add your first plant. The keys for plant
+Open the address you set, and add your first plant. It gets a watering schedule
+once its species has a care profile: open **Research**, copy the request into an
+AI chat that can search the web, paste the reply back and approve it. The keys for plant
 recognition and Telegram can wait. Updating is
 `docker compose pull && docker compose up -d`; your plants stay in the
 `soil-mate-data` volume. For other setups, see [Deployment](#deployment).
@@ -157,8 +159,9 @@ the Soil Mate face: send BotFather `/setuserpic` and
 <details>
 <summary><strong>On your phone's home screen</strong></summary>
 
-Open Soil Mate on your phone, then choose **Add to Home Screen** (Safari:
-**Share**) or **Install app** (the browser menu on Android). It gets its own
+Open Soil Mate on your phone. On an iPhone, tap **Share** in Safari, then **Add
+to Home Screen**. On Android, open the browser menu and choose **Add to Home
+screen** (over plain `http`) or **Install app** (over HTTPS). It gets its own
 icon.
 
 </details>
@@ -167,7 +170,8 @@ icon.
 
 Everything is in one folder on your server (`/app/data` in the container): a
 SQLite file, `soil-mate.db`, and your plant pictures in `photos/`.
-[Back up both](docs/deploy/operations.md#backups). The browser shrinks a photo
+To back it up, [stop the app and copy the whole folder](docs/deploy/operations.md#backups):
+while it runs, recent changes can sit in `soil-mate.db-wal`. The browser shrinks a photo
 before sending it, which also removes its location data (with JavaScript off,
 the photo is stored as it is).
 

@@ -33,7 +33,9 @@ to the right address, and a form is answered with
 - **Keep the name inside your home network or VPN.** The app has no login
   ([why](README.md#keep-it-on-your-home-network)).
 - **Close the direct port.** With the proxy on the same Docker network, drop
-  `ports:` from the compose file; for bare Node, set `HOST=127.0.0.1`.
+  `ports:` from the compose file. With the proxy installed on the host itself,
+  in front of the container, publish the port to that machine only:
+  `"127.0.0.1:8186:3000"`. For bare Node, set `HOST=127.0.0.1`.
 
 ## Examples
 

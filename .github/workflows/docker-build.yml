@@ -82,7 +82,9 @@ jobs:
           # A name that is not in ORIGIN is refused (DNS rebinding).
           test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8186/)" = 403
           # The command Docker's HEALTHCHECK runs.
-          docker exec soil-mate-smoke sh -c "$(docker inspect -f '{{index .Config.Healthcheck.Test 1}}' soil-mate-smoke)"
+          health=$(docker inspect -f '{{index .Config.Healthcheck.Test 1}}' soil-mate-smoke)
+          test -n "$health"
+          docker exec soil-mate-smoke sh -c "$health"
           echo "ok"
 
       - name: Assert the app runs as the unprivileged node user
