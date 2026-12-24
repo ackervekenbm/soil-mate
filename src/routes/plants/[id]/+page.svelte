@@ -163,7 +163,7 @@
 <h2>Delete</h2>
 <details>
   <summary>Delete {plant.name}</summary>
-  <p>This also deletes its history, and can't be undone.</p>
+  <p>This also deletes its history and photo, and can't be undone.</p>
   <form method="POST" action="?/delete">
     <button>Yes, delete {plant.name}</button>
   </form>

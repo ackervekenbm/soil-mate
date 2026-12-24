@@ -187,3 +187,25 @@ it('passes on why identification failed, without the key', async () => {
   })
   expect((await identifyRoute({ request: garbled } as never)).status).toBe(400)
 })
+
+it('says so and keeps what was typed when a photo cannot be written', async () => {
+  const id = (await redirect(() => add.default(event(form([]))))).split('/').pop()!
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  // A file where the photo folder belongs makes every write fail.
+  rmSync(join(dir, 'photos'), { recursive: true, force: true })
+  writeFileSync(join(dir, 'photos'), '')
+  try {
+    expect(await edit.default(event(form([jpeg()], { name: 'Typed' }), id))).toMatchObject({
+      status: 500,
+      data: { values: { name: 'Typed' }, errors: [expect.stringMatching(/could not be saved/)] },
+    })
+    expect(getPlant(getDb(), Number(id))).toMatchObject({ name: 'Fred', hasPhoto: false })
+    expect(await detail.photo(event([['photo', jpeg()]], id))).toMatchObject({
+      status: 500,
+      data: { photoError: expect.stringMatching(/could not be saved/) },
+    })
+  } finally {
+    rmSync(join(dir, 'photos'))
+    vi.restoreAllMocks()
+  }
+})

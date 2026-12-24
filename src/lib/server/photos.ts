@@ -43,6 +43,19 @@ export async function savePhoto(db: Db, id: number, photo: Blob): Promise<void> 
   db.prepare('UPDATE plants SET hasPhoto = 1 WHERE id = ?').run(id)
 }
 
+export const PHOTO_NOT_SAVED = 'The photo could not be saved. Try again, or leave it out for now.'
+
+/** `savePhoto` for a form: a failed disk write is logged and answered with false. */
+export async function trySavePhoto(db: Db, id: number, photo: Blob): Promise<boolean> {
+  try {
+    await savePhoto(db, id, photo)
+    return true
+  } catch (cause) {
+    console.error('Could not save a photo:', cause)
+    return false
+  }
+}
+
 /** Changes when the photo does, for its address. Null when there is no file. */
 export function photoVersion(db: Db, plant: { id: number; hasPhoto: boolean }): number | null {
   const stats = plant.hasPhoto ? statSync(photoPath(db, plant.id), { throwIfNoEntry: false }) : undefined

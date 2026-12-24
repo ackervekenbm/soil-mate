@@ -56,6 +56,27 @@ it('posts the photos as Pl@ntNet asks and maps the best three', async () => {
   expect(images.map((image) => image.type)).toEqual(['image/jpeg', 'image/jpeg'])
 })
 
+it('reads null common names as none', async () => {
+  const fetchFn = answer(200, { results: [{ ...result('Testus fern', 0.9), species: { scientificNameWithoutAuthor: 'Testus fern', commonNames: null } }] })
+  expect(await identify([photo()], KEY, fetchFn)).toEqual([{ species: 'Testus fern', commonName: null, score: 0.9 }])
+})
+
+it.each([429, 500, 401])('logs only the status number after a %s', async (status) => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  await failure(answer(status, { message: KEY }))
+  expect(log.mock.calls).toEqual([['Pl@ntNet answered', status]])
+})
+
+it('logs one fixed line, never the error, when there is no usable answer', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  await failure(
+    vi.fn<typeof fetch>(async (url) => {
+      throw new TypeError(`fetch failed: ${String(url)}`)
+    }),
+  )
+  expect(log.mock.calls).toEqual([['No usable answer from Pl@ntNet']])
+})
+
 it('gives nothing when no species is found', async () => {
   expect(await identify([photo()], KEY, answer(404, { message: 'Species not found' }))).toEqual([])
 })

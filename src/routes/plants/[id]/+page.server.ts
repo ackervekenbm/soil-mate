@@ -8,7 +8,7 @@ import { diagnose, SYMPTOMS, type Soil, type Symptom } from '#lib/care/symptoms.
 import { answerForm } from '#lib/server/answer.ts'
 import { getDb } from '#lib/server/db.ts'
 import { localToday } from '#lib/server/env.ts'
-import { chosenPhoto, photoVersion, savePhoto } from '#lib/server/photos.ts'
+import { chosenPhoto, PHOTO_NOT_SAVED, photoVersion, trySavePhoto } from '#lib/server/photos.ts'
 import { deletePlant, getPlant, history } from '#lib/server/plants.ts'
 import { getProfile } from '#lib/server/species.ts'
 import type { Actions, PageServerLoad } from './$types'
@@ -49,7 +49,7 @@ export const actions = {
     if (!plant) error(404, 'There is no such plant. It may have been deleted.')
     const { photo, error: problem } = await chosenPhoto(await request.formData())
     if (!photo || problem) return fail(400, { photoError: problem ?? 'Choose a photo first.' })
-    await savePhoto(db, plant.id, photo)
+    if (!(await trySavePhoto(db, plant.id, photo))) return fail(500, { photoError: PHOTO_NOT_SAVED })
   },
   delete: ({ params }) => {
     deletePlant(getDb(), Number(params.id))

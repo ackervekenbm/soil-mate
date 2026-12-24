@@ -6,7 +6,7 @@ import { resolve } from '$app/paths'
 import { problems } from '#lib/care/research.ts'
 import { getDb } from '#lib/server/db.ts'
 import { localToday } from '#lib/server/env.ts'
-import { chosenPhoto, savePhoto } from '#lib/server/photos.ts'
+import { chosenPhoto, PHOTO_NOT_SAVED, trySavePhoto } from '#lib/server/photos.ts'
 import { getPlant, parsePlant, readValues, speciesNames, toValues, updatePlant } from '#lib/server/plants.ts'
 import type { Actions, PageServerLoad } from './$types'
 
@@ -32,7 +32,7 @@ export const actions = {
       const errors = [...(result.success ? [] : problems(result.error)), ...(problem ? [problem] : [])]
       return fail(400, { values, errors })
     }
-    if (photo) await savePhoto(getDb(), id, photo)
+    if (photo && !(await trySavePhoto(getDb(), id, photo))) return fail(500, { values, errors: [PHOTO_NOT_SAVED] })
     updatePlant(getDb(), id, result.data, localToday())
     redirect(303, resolve('/plants/[id]', { id: String(id) }))
   },

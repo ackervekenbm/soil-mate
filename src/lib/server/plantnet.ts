@@ -29,7 +29,7 @@ const answerSchema = z.object({
       score: z.number(),
       species: z.object({
         scientificNameWithoutAuthor: z.string(),
-        commonNames: z.array(z.string()).optional(),
+        commonNames: z.array(z.string()).nullish(),
       }),
     }),
   ),
@@ -50,6 +50,8 @@ export async function identify(images: Blob[], key: string, fetchFn: typeof fetc
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (response.status === 404) return [] // "Species not found", also for a photo with no plant in it
+    // Only ever the status: the request's address holds the key.
+    if (!response.ok) console.error('Pl@ntNet answered', response.status)
     if (response.status === 429) throw new IdentifyError('Daily identification limit reached', 429)
     if (!response.ok) throw unavailable()
     const { results } = answerSchema.parse(await response.json())
@@ -59,6 +61,8 @@ export async function identify(images: Blob[], key: string, fetchFn: typeof fetc
       score,
     }))
   } catch (error) {
-    throw error instanceof IdentifyError ? error : unavailable()
+    if (error instanceof IdentifyError) throw error
+    console.error('No usable answer from Pl@ntNet')
+    throw unavailable()
   }
 }

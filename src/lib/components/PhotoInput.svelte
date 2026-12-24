@@ -18,7 +18,11 @@
   let problem = $state('')
   // Without JavaScript one file is posted, which keeps the request small enough.
   let mounted = $state(false)
-  onMount(() => void (mounted = true))
+  onMount(() => {
+    mounted = true
+    // Chosen before this script was ready, so no change event was heard.
+    if (input.files?.length) choose()
+  })
 
   let queue = Promise.resolve()
   let pending = 0
@@ -50,10 +54,13 @@
     input.setCustomValidity('')
   }
 
+  // Queued, or a resize still running would bring the photos back.
   function clear() {
-    photos = []
-    problem = ''
-    input.value = ''
+    queue = queue.then(() => {
+      photos = []
+      problem = ''
+      input.value = ''
+    })
   }
 
   const preview = (photo: File) => (image: HTMLImageElement) => {

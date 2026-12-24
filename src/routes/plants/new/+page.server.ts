@@ -6,7 +6,7 @@ import { resolve } from '$app/paths'
 import { problems } from '#lib/care/research.ts'
 import { getDb } from '#lib/server/db.ts'
 import { env, localToday } from '#lib/server/env.ts'
-import { chosenPhoto, savePhoto } from '#lib/server/photos.ts'
+import { chosenPhoto, PHOTO_NOT_SAVED, trySavePhoto } from '#lib/server/photos.ts'
 import { addPlant, deletePlant, parsePlant, readValues, speciesNames, toValues } from '#lib/server/plants.ts'
 import type { Actions, PageServerLoad } from './$types'
 
@@ -28,14 +28,9 @@ export const actions = {
     }
     const db = getDb()
     const id = addPlant(db, result.data, localToday())
-    if (photo) {
-      try {
-        await savePhoto(db, id, photo)
-      } catch (cause) {
-        console.error('Could not save a photo:', cause)
-        deletePlant(db, id)
-        return fail(500, { values, errors: ['The photo could not be saved. Try again, or leave it out for now.'] })
-      }
+    if (photo && !(await trySavePhoto(db, id, photo))) {
+      deletePlant(db, id)
+      return fail(500, { values, errors: [PHOTO_NOT_SAVED] })
     }
     redirect(303, resolve('/plants/[id]', { id: String(id) }))
   },
