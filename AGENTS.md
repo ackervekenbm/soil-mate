@@ -59,6 +59,12 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
 - Forms work without JavaScript (identification is the exception);
   `{@attach enhance()}` comes on top. Only a
   success reloads the page's data, so a stale answer is not a `fail`.
+- **Look:** `src/app.css` holds the custom properties (light, and dark following
+  the device) and the shared classes `card`, `notice`, `main` (the one main
+  button), `question`, `quiet` and `narrow`; the rest is in component styles.
+  Phone first: text contrast at least 4.5, targets at least 44 px, motion only
+  under `prefers-reduced-motion: no-preference`, nothing behind the bottom bar
+  (`--bar`). No external fonts, scripts or CSS library, no service worker.
 - Show dates with `niceDate` from `#lib/care/dates.ts`.
 - Settings are environment variables, read with `env()` from
   `#lib/server/env.ts`: `DATA_DIR` (default `./data`), `TZ` (default

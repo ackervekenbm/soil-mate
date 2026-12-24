@@ -12,11 +12,13 @@
   <title>Add a plant · Soil Mate</title>
 </svelte:head>
 
-<h1>Add a plant</h1>
-<PlantForm
-  values={form?.values ?? data.values}
-  errors={form?.errors}
-  species={data.species}
-  button="Add the plant"
-  canIdentify={data.canIdentify}
-/>
+<div class="narrow">
+  <h1>Add a plant</h1>
+  <PlantForm
+    values={form?.values ?? data.values}
+    errors={form?.errors}
+    species={data.species}
+    button="Add the plant"
+    canIdentify={data.canIdentify}
+  />
+</div>

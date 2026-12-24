@@ -32,6 +32,37 @@
     <input type="hidden" name="ml" value={watering.ml} />
   {/if}
   {#each answers as answer (answer)}
-    <button name="answer" value={answer}>{LABELS[answer]}</button>
+    <button class={answer} name="answer" value={answer}>{LABELS[answer]}</button>
   {/each}
 </form>
+
+<style>
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  button {
+    min-height: 4rem;
+    color: var(--ink);
+    font-size: 1.25rem;
+    box-shadow: 2px 3px 0 var(--shadow);
+  }
+  .dry {
+    background: var(--dry);
+  }
+  .boneDry {
+    background: var(--bone-dry);
+  }
+  .stillWet {
+    background: var(--wet);
+  }
+  .later {
+    background: var(--later);
+  }
+  .watered {
+    grid-column: 1 / -1;
+    background: var(--leaf);
+    color: var(--on-leaf);
+  }
+</style>

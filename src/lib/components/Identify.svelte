@@ -39,7 +39,7 @@
 </script>
 
 <p>
-  <button type="button" onclick={ask} disabled={busy || !photos.length}>Find out what it is</button>
+  <button type="button" onclick={ask} disabled={busy || !photos.length}>Find out what it is</button><br />
   Your photos are sent to Pl@ntNet to be recognised.
 </p>
 <div role="status">
@@ -47,11 +47,11 @@
     <p>Looking…</p>
   {/if}
   {#if message}
-    <p>{message}</p>
+    <p class="notice">{message}</p>
   {/if}
   {#if suggestions.length}
     <p>Tap the one that looks right, or type the species yourself.</p>
-    <ul>
+    <ul role="list">
       {#each suggestions as suggestion (suggestion)}
         <li>
           <button type="button" onclick={() => onpick(suggestion)}>
@@ -63,3 +63,16 @@
     </ul>
   {/if}
 </div>
+
+<style>
+  ul {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+  }
+  li button {
+    width: 100%;
+    text-align: left;
+  }
+</style>

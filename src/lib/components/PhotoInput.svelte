@@ -85,13 +85,27 @@
   </label>
 </p>
 {#if problem}
-  <p role="alert">{problem}</p>
+  <p class="notice alert" role="alert">{problem}</p>
 {/if}
 {#if many && photos.length}
-  <p>
+  <p class="chosen">
     {#each photos as photo, i (photo)}
-      <img {@attach preview(photo)} alt="Chosen photo {i + 1}" width="96" height="96" style="object-fit: cover" />
+      <img {@attach preview(photo)} alt="Chosen photo {i + 1}" width="96" height="96" />
     {/each}
     <button type="button" onclick={clear}>Remove the photos</button>
   </p>
 {/if}
+
+<style>
+  .chosen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  img {
+    border: 2px solid var(--line);
+    border-radius: 0.7rem;
+    object-fit: cover;
+  }
+</style>

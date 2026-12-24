@@ -30,12 +30,14 @@
 </script>
 
 {#if errors}
-  <p role="alert">Not saved yet. Change this and try again:</p>
-  <ul>
-    {#each errors as message (message)}
-      <li>{message}</li>
-    {/each}
-  </ul>
+  <div class="notice alert">
+    <p role="alert">Not saved yet. Change this and try again:</p>
+    <ul>
+      {#each errors as message (message)}
+        <li>{message}</li>
+      {/each}
+    </ul>
+  </div>
 {/if}
 
 <form method="POST" enctype="multipart/form-data" bind:this={form} {@attach enhance()}>
@@ -115,5 +117,5 @@
       Not sure? Fill it once from a measuring cup and see how much goes in.
     </p>
   </fieldset>
-  <p><button>{button}</button></p>
+  <p><button class="main">{button}</button></p>
 </form>
