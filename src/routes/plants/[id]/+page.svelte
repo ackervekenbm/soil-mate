@@ -2,16 +2,13 @@
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-  import { enhance } from '$app/forms'
   import { resolve } from '$app/paths'
   import AnswerButtons from '#lib/components/AnswerButtons.svelte'
   import Answered from '#lib/components/Answered.svelte'
   import Missed from '#lib/components/Missed.svelte'
-  import PhotoInput from '#lib/components/PhotoInput.svelte'
   import PlantPhoto from '#lib/components/PlantPhoto.svelte'
   import Steps from '#lib/components/Steps.svelte'
-  import { focusOn } from '#lib/focusOn.ts'
-  import { niceDate } from '#lib/care/dates.ts'
+  import { whenDay } from '#lib/care/dates.ts'
   import { amount } from '#lib/care/schedule.ts'
   import { SYMPTOMS } from '#lib/care/symptoms.ts'
   import { speciesPath } from '#lib/speciesPath.ts'
@@ -22,12 +19,17 @@
   let plant = $derived(data.plant)
   let awaiting = $derived(data.due && data.dryToday)
 
-  const EVENTS = {
-    dry: 'Soil was dry',
-    boneDry: 'Soil was bone dry',
-    stillWet: 'Still wet, not watered',
-    fed: 'Fed with plant food',
-  }
+  const EVENTS = { dry: 'soil was dry', boneDry: 'soil was bone dry', stillWet: 'still wet, not watered', fed: 'fed' }
+  const RECENT_DAYS = 5
+
+  // One line a day, in the order things happened.
+  let days = $derived.by(() => {
+    const byDay: Record<string, string[]> = {}
+    for (const { date, kind, ml } of data.history) {
+      ;(byDay[date] ??= []).unshift(kind === 'watered' ? `watered with ${amount(ml!)}` : EVENTS[kind])
+    }
+    return Object.entries(byDay)
+  })
 </script>
 
 <svelte:head>
@@ -36,13 +38,15 @@
 
 <div class="top">
   <div>
-    <h1>{plant.name}</h1>
+    <div class="head">
+      <h1>{plant.name}</h1>
+      <a class="button" href={resolve('/plants/[id]/edit', { id: String(plant.id) })}>Edit</a>
+    </div>
     <p class="quiet">{plant.species}, {plant.room}</p>
     <PlantPhoto id={plant.id} name={plant.name} version={data.photo} />
-    <p class="edit"><a class="button" href={resolve('/plants/[id]/edit', { id: String(plant.id) })}>Edit</a></p>
   </div>
 
-  <div>
+  <div class="care">
     <!-- The anchor of the answer forms: what they answer belongs inside it. -->
     <div id="plant-{plant.id}">
       <Answered message={form?.message} result={form} plantId={plant.id} eventId={form?.message ? data.undo : null} />
@@ -50,19 +54,25 @@
       {#if data.warning && !form?.message?.includes(data.warning)}
         <p class="notice lines">{data.warning}</p>
       {/if}
+      {#if !data.profile}
+        <section class="card">
+          <h2>What does it need?</h2>
+          <p>I don't know this species yet, so I can't say when to check it.</p>
+          <p><a class="button main" href={resolve('/research')}>Do the research</a></p>
+        </section>
+      {/if}
       {#if data.wateredToday}
         <p>You watered it today.</p>
       {/if}
       {#if data.profile && data.due}
         <section class="card">
-          <h2>Check it today</h2>
+          <h2>{awaiting ? 'Water it now' : 'Check it today'}</h2>
           {#if !awaiting}
             {#if data.missed}
               <Missed {plant} missed={data.missed} />
             {/if}
             <p class="question">{data.profile.check}</p>
           {:else}
-            <p>Water it like this, then tap Watered:</p>
             <Steps steps={data.watering?.steps ?? ''} />
           {/if}
           <AnswerButtons
@@ -78,36 +88,45 @@
         </section>
       {/if}
       {#if data.profile && !data.due && !data.wateredToday}
-        <section class="card">
-          <h2>If you water it now</h2>
+        <!-- Folded: most days the right thing to do is nothing. -->
+        <details class="card">
+          <summary>Water it before the next check</summary>
           <p>Only if the soil is dry: {data.profile.check}</p>
           <Steps steps={data.watering?.steps ?? ''} />
           <AnswerButtons {plant} watering={data.watering} answers={['watered']} />
-        </section>
+        </details>
       {/if}
       <!-- Without an answer to stand beside, Undo stays out of the way of the steps. -->
       {#if !form?.message}
         <Answered message={undefined} result={null} plantId={plant.id} eventId={data.undo} />
       {/if}
     </div>
+  </div>
 
-    <dl class="card">
+  <dl class="card facts">
+    <div>
       <dt>Next check</dt>
       <dd>
         {#if plant.nextCheck}
-          {niceDate(plant.nextCheck)}
+          {data.due ? 'today' : whenDay(plant.nextCheck, data.today)}
         {:else}
-          <a class="alone" href={resolve('/research')}>waiting for research</a>
+          after the research
         {/if}
       </dd>
+    </div>
+    <div>
       <dt>Water each time</dt>
-      <dd>about {amount(data.amount)} (a starting point, not an exact number)</dd>
+      <dd>about {amount(data.amount)}</dd>
+    </div>
+    <div>
       <dt>Last watered</dt>
-      <dd>{plant.lastWatered ? niceDate(plant.lastWatered) : 'not yet'}</dd>
+      <dd>{plant.lastWatered ? whenDay(plant.lastWatered, data.today) : 'not yet'}</dd>
+    </div>
+    <div>
       <dt>Last fed</dt>
-      <dd>{plant.lastFed ? niceDate(plant.lastFed) : 'not yet'}</dd>
-    </dl>
-  </div>
+      <dd>{plant.lastFed ? whenDay(plant.lastFed, data.today) : 'not yet'}</dd>
+    </div>
+  </dl>
 </div>
 
 <div class="more">
@@ -139,20 +158,38 @@
       {/if}
     </div>
     {#if data.profile}
-      <p>Too much water, for this species: {data.profile.overwatered.join(', ')}</p>
-      <p>Too little water: {data.profile.underwatered.join(', ')}</p>
+      {#each [['Too much water looks like', data.profile.overwatered], ['Too little water looks like', data.profile.underwatered]] as const as [label, signs] (label)}
+        <h3>{label}</h3>
+        <ul>
+          {#each signs as sign, i (i)}
+            <li>{sign}</li>
+          {/each}
+        </ul>
+      {/each}
     {/if}
   </section>
 
   <section class="card">
     <h2>History</h2>
-    <ul>
-      {#each data.history as event, i (i)}
-        <li>{niceDate(event.date)}: {event.kind === 'watered' ? `Watered with ${amount(event.ml!)}` : EVENTS[event.kind]}</li>
-      {:else}
-        <li>Nothing yet.</li>
-      {/each}
-    </ul>
+    {#snippet log(some: typeof days)}
+      <dl class="log">
+        {#each some as [date, events] (date)}
+          <dt>{whenDay(date, data.today)}</dt>
+          <dd>{events.join(', ')}</dd>
+        {/each}
+      </dl>
+    {/snippet}
+    {#if days.length}
+      {@render log(days.slice(0, RECENT_DAYS))}
+    {:else}
+      <p>Nothing yet.</p>
+    {/if}
+    {#if days.length > RECENT_DAYS}
+      <details>
+        <summary>Older</summary>
+        {@render log(days.slice(RECENT_DAYS))}
+      </details>
+    {/if}
   </section>
 
   <section class="card">
@@ -183,33 +220,11 @@
       <p>I don't know this species yet. <a href={resolve('/research')}>Do the research</a></p>
     {/if}
   </section>
-
-  <section class="card">
-    <h2 id="photo">Photo</h2>
-    {#if form?.photoError}
-      <p class="notice alert" role="alert" tabindex="-1" {@attach focusOn(form)}>{form.photoError}</p>
-    {/if}
-    <form method="POST" action="?/photo#photo" enctype="multipart/form-data" {@attach enhance()}>
-      <PhotoInput label={data.photo ? 'Replace the photo' : 'Add a photo'} required />
-      <p><button>Save the photo</button></p>
-    </form>
-  </section>
-
-  <section class="card">
-    <h2>Delete</h2>
-    <details>
-      <summary>Delete {plant.name}</summary>
-      <p>This also deletes its history and photo, and can't be undone.</p>
-      <form method="POST" action="?/delete">
-        <button class="danger">Yes, delete {plant.name}</button>
-      </form>
-    </details>
-  </section>
 </div>
 
 <style>
-  .edit {
-    margin: 0.75rem 0 1rem;
+  .top > :first-child {
+    margin-bottom: 1.25rem;
   }
   .symptoms {
     display: grid;
@@ -218,8 +233,12 @@
   @media (min-width: 48rem) {
     .top {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
+      grid-template: auto 1fr / 1fr 1fr;
+      gap: 0 1.5rem;
+    }
+    /* Beside the photo and the facts under it. On a phone it comes between them. */
+    .care {
+      grid-area: 1 / 2 / 3 / 3;
     }
     .top > * {
       min-width: 0;

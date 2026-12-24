@@ -24,11 +24,12 @@ const PORT = 3991
 const APP = `http://localhost:${PORT}`
 const OUT = resolve('docs/screenshots')
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
-const DESKTOP = { viewport: { width: 1200, height: 960 }, deviceScaleFactor: 1 }
+const DESKTOP = { viewport: { width: 1200, height: 992 }, deviceScaleFactor: 1 }
 const SHOTS = [
   ['today-phone', '/', PHONE, 'light'],
   ['plant-phone', '/plants/1', PHONE, 'light'],
   ['plants-phone-dark', '/plants', PHONE, 'dark'],
+  ['research-phone', '/research', PHONE, 'light'],
   ['today-desktop', '/', DESKTOP, 'light'],
 ]
 

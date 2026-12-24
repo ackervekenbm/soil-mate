@@ -240,7 +240,7 @@ function watered(date: string) {
 it('records a watering on the day the soil was found dry', () => {
   set("lastTopWatered = '2026-12-01', nextCheck = '2026-05-10'")
   give('dry', MAY)
-  expect(watered('2026-05-12')?.text).toMatch(/^Watered on Sunday.*again on Friday, 15 May 2026/)
+  expect(watered('2026-05-12')?.text).toMatch(/^Watered on Sunday.*again on Friday\.$/)
   expect(plant()).toMatchObject({
     dryOn: null,
     lastWatered: MAY,
@@ -310,8 +310,8 @@ it('waters bone dry soil by hand first, and leaves the slow drip what is over', 
   give('boneDry')
   expect(page(TODAY)).toMatchObject({ ml: 420 })
   expect(page(TODAY).steps).toBe(
-    'About 420 ml of water, poured on the soil in two slow rounds.\n' +
-      'Round 1: pour half, then wait a few minutes.\n' +
+    'About 420 ml, in two slow rounds.\n' +
+      'Round 1: pour half on the soil, then wait a few minutes.\n' +
       'Round 2: pour the rest.\n' +
       'After 15 minutes, pour what is in the saucer into the slow drip.',
   )

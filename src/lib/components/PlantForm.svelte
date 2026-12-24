@@ -113,10 +113,16 @@
         It has a slow drip: a bulb or spike that you fill with water
       </label>
     </p>
-    <p>
+    <p class="holds">
       <label>It holds (ml) <input name="dripMl" inputmode="numeric" value={values.dripMl} /></label>
       Not sure? Fill it once from a measuring cup and see how much goes in.
     </p>
   </fieldset>
   <p><button class="main">{button}</button></p>
 </form>
+
+<style>
+  fieldset:has([name='drip']:not(:checked)) .holds {
+    display: none;
+  }
+</style>

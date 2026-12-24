@@ -71,11 +71,12 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   always in the page, also when empty.
 - **Look:** `src/app.css` holds the custom properties (light, and dark following
   the device) and the shared classes `card`, `notice`, `main` (the one main
-  button), `alone` (a link outside a sentence), `question`, `quiet` and `narrow`; the rest is in component styles.
+  button), `alone` (a link outside a sentence), `question`, `quiet`, `head` (a title with a button) and `narrow`; the rest is in component styles.
   Phone first: text contrast at least 4.5, targets at least 44 px, motion only
   under `prefers-reduced-motion: no-preference`, nothing behind the bottom bar
-  (`--bar`). No external fonts, scripts or CSS library, no service worker.
-- Show dates with `niceDate` from `#lib/care/dates.ts`.
+  (`--bar`). Titles, buttons and amounts are in Grandstander, shipped in
+  `src/lib/fonts/`; reading text is in the device's own font. No external fonts, scripts or CSS library, no service worker.
+- Show dates with `whenDay` from `#lib/care/dates.ts` (`dayName` after "on").
 - Settings are environment variables, read with `env()` from
   `#lib/server/env.ts`: `DATA_DIR` (default `./data`), `TZ` (default
   `Europe/Brussels`), `ORIGIN` (the app's address), `PLANTNET_API_KEY` (free

@@ -19,19 +19,30 @@
   }
   li {
     position: relative;
-    padding: 0.3rem 0 0.3rem 1.7rem;
+    padding: 0.3rem 0 0.3rem 2.4rem;
+  }
+  /* How much: read from across the room, with the can in your hand */
+  li:first-child {
+    padding-top: 0;
+    font: 700 1.5rem/1.25 var(--rounded);
   }
   /* A drop of water */
   li::before {
     content: '';
     position: absolute;
     top: 0.7rem;
-    left: 0.3rem;
+    left: 0.65rem;
     width: 0.75rem;
     height: 0.75rem;
     border: 2px solid var(--line);
     border-radius: 0 50% 50% 50%;
     background: var(--wet);
     rotate: 45deg;
+  }
+  li:first-child::before {
+    top: 0.4rem;
+    left: 0.3rem;
+    width: 1.4rem;
+    height: 1.4rem;
   }
 </style>

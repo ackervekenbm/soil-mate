@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest'
-import { addDays, daysBetween, today } from '#lib/care/dates.ts'
+import { addDays, dayName, daysBetween, today, whenDay } from '#lib/care/dates.ts'
 
 describe('today', () => {
   it('is the date in the given time zone, not in UTC', () => {
@@ -31,5 +31,21 @@ describe('daysBetween', () => {
     ['2026-03-28', '2026-03-30', 2], // across the switch to summer time
   ])('from %s to %s is %i', (from, to, days) => {
     expect(daysBetween(from, to)).toBe(days)
+  })
+})
+
+describe('days in words', () => {
+  it.each([
+    ['2026-12-24', 'Thursday', 'today'],
+    ['2026-12-25', 'Friday', 'tomorrow'],
+    ['2026-12-23', 'Wednesday', 'yesterday'],
+    ['2026-12-30', 'Wednesday', 'Wednesday'],
+    ['2026-12-18', 'Friday', 'last Friday'],
+    ['2026-12-31', 'Thursday 31 December', 'Thursday 31 December'],
+    ['2026-12-17', 'Thursday 17 December', 'Thursday 17 December'],
+    ['2025-12-24', 'Wednesday 24 December 2025', 'Wednesday 24 December 2025'],
+  ])('%s is %s, or %s', (date, name, when) => {
+    expect(dayName(date, '2026-12-24')).toBe(name)
+    expect(whenDay(date, '2026-12-24')).toBe(when)
   })
 })

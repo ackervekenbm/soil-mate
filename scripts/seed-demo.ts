@@ -99,5 +99,7 @@ for (const [input, drawing, wall, pot, state] of demo) {
   setPlant(db, id, { nextCheck: state === 'later' ? addDays(today, 3) : today })
   if (state === 'water') answer(db, id, today, 'dry', today)
 }
+// A new one: no picture, and its species still needs research.
+addPlant(db, { ...base, name: 'Curly', species: 'Chlorophytum comosum', room: 'Hall', potCm: 14 }, today)
 db.close()
-console.log(`added ${demo.length} made-up plants to ${dir}`)
+console.log(`added ${demo.length + 1} made-up plants to ${dir}`)

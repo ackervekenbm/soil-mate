@@ -4,7 +4,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import PlantPhoto from '#lib/components/PlantPhoto.svelte'
-  import { niceDate } from '#lib/care/dates.ts'
+  import { whenDay } from '#lib/care/dates.ts'
   import type { PageProps } from './$types'
 
   let { data }: PageProps = $props()
@@ -14,8 +14,10 @@
   <title>Plants · Soil Mate</title>
 </svelte:head>
 
-<h1>Plants</h1>
-<p><a class="button main" href={resolve('/plants/new')}>Add a plant</a></p>
+<div class="head">
+  <h1>Plants</h1>
+  <a class="button main" href={resolve('/plants/new')}>Add a plant</a>
+</div>
 
 <ul role="list">
   {#each data.plants as plant (plant.id)}
@@ -24,7 +26,13 @@
       <div>
         <a href={resolve('/plants/[id]', { id: String(plant.id) })}>{plant.name}</a>
         <span class="quiet">{plant.species}, {plant.room}</span>
-        <span>{plant.nextCheck ? `Next check ${niceDate(plant.nextCheck)}` : 'Needs research'}</span>
+        {#if plant.nextCheck === null}
+          <span>Needs research</span>
+        {:else if plant.nextCheck <= data.today}
+          <span><strong>Check it today</strong></span>
+        {:else}
+          <span>Next check {whenDay(plant.nextCheck, data.today)}</span>
+        {/if}
       </div>
     </li>
   {:else}
@@ -48,7 +56,7 @@
     margin: 0;
     padding: 0.8rem;
   }
-  div {
+  li div {
     min-width: 0;
   }
   span {

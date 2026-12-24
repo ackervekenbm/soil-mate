@@ -16,7 +16,7 @@
 
 <div role="status">
   {#if message || eventId}
-    <div class="notice" tabindex="-1" {@attach focusOn(message && result)}>
+    <div class={message ? 'notice' : 'quiet'} tabindex="-1" {@attach focusOn(message && result)}>
       <p class="lines">{message ?? 'Tapped the wrong answer today?'}</p>
       {#if eventId}
         <form method="POST" action="?/answer#plant-{plantId}" {@attach enhance()}>
@@ -30,6 +30,16 @@
 </div>
 
 <style>
+  .quiet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .quiet p {
+    margin: 0;
+  }
   p {
     margin-bottom: 0.75rem;
   }

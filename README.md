@@ -43,9 +43,10 @@ It runs in one small container on a Raspberry Pi or any other box at home.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/today-phone.png" width="250" alt="The Today page on a phone: two plants asking their soil question, each with four answer buttons"><br><sub>Today</sub></td>
-    <td align="center"><img src="docs/screenshots/plant-phone.png" width="250" alt="A plant page on a phone: its picture and the steps to water it"><br><sub>One plant</sub></td>
-    <td align="center"><img src="docs/screenshots/plants-phone-dark.png" width="250" alt="The list of plants on a phone in dark mode"><br><sub>All plants, dark mode</sub></td>
+    <td align="center"><img src="docs/screenshots/today-phone.png" width="205" alt="The Today page on a phone: two plants asking their soil question, each with four answer buttons"><br><sub>Today</sub></td>
+    <td align="center"><img src="docs/screenshots/plant-phone.png" width="205" alt="A plant page on a phone: its picture and the steps to water it"><br><sub>One plant</sub></td>
+    <td align="center"><img src="docs/screenshots/plants-phone-dark.png" width="205" alt="The list of plants on a phone in dark mode"><br><sub>All plants, dark mode</sub></td>
+    <td align="center"><img src="docs/screenshots/research-phone.png" width="205" alt="The Research page on a phone: a request to copy into an AI chat, and a box to paste the reply in"><br><sub>Research</sub></td>
   </tr>
 </table>
 
@@ -265,4 +266,6 @@ see [SECURITY.md](SECURITY.md).
 ## License
 
 Soil Mate is free software under the
-[GNU Affero General Public License v3.0 or later](LICENSE).
+[GNU Affero General Public License v3.0 or later](LICENSE). Its lettering,
+[Grandstander](https://github.com/Etcetera-Type-Co/Grandstander), has the
+[SIL Open Font License](src/lib/fonts/OFL.txt).

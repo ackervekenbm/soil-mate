@@ -96,8 +96,8 @@ export function useTop(p: Plant, date: string): boolean {
 // `leftover`: what the soil does not take goes into the slow drip instead of being thrown away.
 function topSteps(p: Plant, ml: number, feed: boolean, leftover: boolean): string[] {
   const steps = [
-    `About ${amount(ml)} of water, poured on the soil in two slow rounds.`,
-    'Round 1: pour half, then wait a few minutes.',
+    `About ${amount(ml)}, in two slow rounds.`,
+    'Round 1: pour half on the soil, then wait a few minutes.',
     feed
       ? "Round 2: add plant food at half the label's dose to the rest, then pour it."
       : 'Round 2: pour the rest.',
@@ -117,7 +117,7 @@ function saucerSteps(ml: number, feed: boolean, leftover: boolean): string[] {
   const steps = feed
     ? [
         // Food goes onto soil that is wet already, never onto dry roots.
-        `About ${amount(ml)} of water in all, into the saucer in two halves.`,
+        `About ${amount(ml)}, into the saucer in two halves.`,
         'Pour half of it, plain, into the saucer and wait until it is soaked up.',
         "Mix plant food at half the label's dose into the other half and pour that in too.",
       ]
