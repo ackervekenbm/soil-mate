@@ -146,8 +146,8 @@ describe('the steps of a watering', () => {
 
   it('from the top', () => {
     expect(text(fed)).toBe(
-      'About 420 ml of water, poured on the soil in two slow rounds.\n' +
-        'Round 1: pour half, then wait a few minutes.\n' +
+      'About 420 ml, in two slow rounds.\n' +
+        'Round 1: pour half on the soil, then wait a few minutes.\n' +
         'Round 2: pour the rest.\n' +
         'After 15 minutes, empty the saucer.',
     )
@@ -172,7 +172,7 @@ describe('the steps of a watering', () => {
 
   it('into the saucer, with the food onto soil that is wet already', () => {
     expect(text({ ...saucer, ...due })).toBe(
-      'About 420 ml of water in all, into the saucer in two halves.\n' +
+      'About 420 ml, into the saucer in two halves.\n' +
         'Pour half of it, plain, into the saucer and wait until it is soaked up.\n' +
         "Mix plant food at half the label's dose into the other half and pour that in too.\n" +
         "Wait 30 minutes, then tip out what's left.",
@@ -185,7 +185,7 @@ describe('the steps of a watering', () => {
   })
 
   it('gives large amounts in litres', () => {
-    expect(text({ ...fed, potCm: 30 })).toContain('About 3.4 litres of water')
+    expect(text({ ...fed, potCm: 30 })).toContain('About 3.4 litres, in two')
     expect(text({ ...saucer, ...fed, potCm: 30 })).toContain('About 3.4 litres into the saucer')
     expect(text({ ...fed, potCm: 40, dripMl: 2000 })).toContain('fill the slow drip (2.0 litres)')
     expect(text({ ...fed, potCm: 22, dripMl: 2000 })).toBe('Put about 1.3 litres in the slow drip.')
@@ -210,7 +210,7 @@ describe('the steps of a watering', () => {
 
   it.each([120, 420, 500])('rinses a saucer plant from the top, leaving a %i ml slow drip empty', (dripMl) => {
     const t = text({ ...saucer, ...fed, lastTopWatered: null, dripMl })
-    expect(t).toContain('About 420 ml of water, poured on the soil')
+    expect(t).toContain('About 420 ml, in two slow rounds')
     expect(t).toContain('rinses out built-up salts')
     expect(t).toContain('leave the slow drip empty this time')
     expect(t).not.toContain('fill the slow drip')
@@ -243,7 +243,7 @@ describe('the steps of a watering', () => {
     [377, 40],
   ])('rounds what is left next to a %i ml slow drip to %i ml', (dripMl, ml) => {
     const t = text({ ...fed, dripMl })
-    expect(t).toContain(`About ${ml} ml of water`)
+    expect(t).toContain(`About ${ml} ml, in two`)
     expect(t).toContain(`fill the slow drip (${dripMl} ml)`)
   })
 

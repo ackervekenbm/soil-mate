@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod'
-import { addDays, dayName, daysBetween, niceDate } from '../care/dates.ts'
+import { addDays, dayName, daysBetween } from '../care/dates.ts'
 import { intervalDays, nextCheckAfter, warning, waterMl, watering, type Watering } from '../care/schedule.ts'
 import type { Plant, Profile } from '../care/types.ts'
 import type { Db } from './db.ts'
@@ -113,7 +113,7 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): strin
       if (due && due > nextCheck) nextCheck = due
       update({ dryOn: null, nextCheck, ...(teaches && { learned, wetStreak: p.wetStreak + 1, dryStreak: 0 }) })
       log(db, p.id, today, given.a)
-      return `Don't water it. I'll ask again on ${niceDate(nextCheck)}.`
+      return `Don't water it. I'll ask again on ${dayName(nextCheck, today)}.`
     }
     case 'later':
       update({ nextCheck: addDays(today, 1) })
@@ -134,7 +134,7 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): strin
       if (feed) log(db, p.id, day, 'fed')
       const done = day === today ? 'Watered.' : `Watered on ${dayName(day, today)}.`
       const next =
-        nextCheck > today ? `I'll ask about the soil again on ${niceDate(nextCheck)}.` : 'It is due for a check now.'
+        nextCheck > today ? `I'll ask about the soil again on ${dayName(nextCheck, today)}.` : 'It is due for a check now.'
       return `${done} ${next}`
     }
   }

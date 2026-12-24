@@ -89,11 +89,8 @@ it('stores the first photo, serves it, replaces it and drops it with the plant',
   const etag = response.headers.get('etag')
   expect(Buffer.from(await response.arrayBuffer())).toEqual(await bytes(jpeg(1)))
 
-  await detail.photo(event([['photo', jpeg(3, 9)]], id))
-  expect(file(id)).toEqual(await bytes(jpeg(3, 9)))
-  expect((await served(id)).headers.get('etag')).not.toBe(etag)
-
   await redirect(() => edit.default(event(form([jpeg(4, 10)]), id)))
+  expect((await served(id)).headers.get('etag')).not.toBe(etag)
   expect(file(id)).toEqual(await bytes(jpeg(4, 10)))
   // Saving without choosing a photo keeps the one there is.
   await redirect(() => edit.default(event(form([new File([], '')]), id)))
@@ -119,8 +116,6 @@ it.each([
 
 it('changes nothing for a refused photo on an existing plant', async () => {
   const id = (await redirect(() => add.default(event(form([]))))).split('/').pop()!
-  expect(await detail.photo(event([['photo', text()]], id))).toMatchObject({ status: 400 })
-  expect(await detail.photo(event([], id))).toMatchObject({ status: 400 })
   expect(await edit.default(event(form([text()], { name: 'Other' }), id))).toMatchObject({ status: 400 })
   expect(getPlant(getDb(), Number(id))).toMatchObject({ name: 'Fred', hasPhoto: false })
   await redirect(() => detail.delete(event([], id)))
@@ -204,10 +199,6 @@ it('says so and keeps what was typed when a photo cannot be written', async () =
       data: { values: { name: 'Typed' }, errors: [expect.stringMatching(/could not be saved/)] },
     })
     expect(getPlant(getDb(), Number(id))).toMatchObject({ name: 'Fred', hasPhoto: false })
-    expect(await detail.photo(event([['photo', jpeg()]], id))).toMatchObject({
-      status: 500,
-      data: { photoError: expect.stringMatching(/could not be saved/) },
-    })
   } finally {
     rmSync(join(dir, 'photos'))
     vi.restoreAllMocks()

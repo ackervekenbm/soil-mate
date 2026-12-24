@@ -28,6 +28,7 @@ export const load: PageServerLoad = () => {
     ? undefined
     : plants.filter((p) => p.nextCheck !== null).sort((a, b) => a.nextCheck!.localeCompare(b.nextCheck!))[0]
   return {
+    today,
     due,
     waiting: plants.filter((p) => p.nextCheck === null).length,
     plants: plants.length,

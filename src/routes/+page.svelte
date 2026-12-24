@@ -8,7 +8,7 @@
   import Missed from '#lib/components/Missed.svelte'
   import PlantPhoto from '#lib/components/PlantPhoto.svelte'
   import Steps from '#lib/components/Steps.svelte'
-  import { niceDate } from '#lib/care/dates.ts'
+  import { whenDay } from '#lib/care/dates.ts'
   import type { PageProps } from './$types'
 
   let { data, form }: PageProps = $props()
@@ -48,8 +48,8 @@
         eventId={form?.plantId === plant.id ? form.undo : null}
       />
       {#if watering}
-        <p>Water it like this, then tap Watered. The amount is a starting point, not an exact number.</p>
         <Steps steps={watering.steps} />
+        <p class="quiet">The amount is a starting point, not an exact number.</p>
       {:else}
         {#if missed}
           <Missed {plant} {missed} />
@@ -83,12 +83,12 @@
       Tell me about your plants, and I'll say when to stick a finger in the soil, how much water to give, and when to
       feed them.
     </p>
-    <p>No plants yet. <a class="button main" href={resolve('/plants/new')}>Add your first plant</a></p>
+    <p><a class="button main" href={resolve('/plants/new')}>Add your first plant</a></p>
   </div>
 {:else if data.next}
   <div class="calm">
     <img src={asset('favicon.svg')} alt="" width="200" height="200" />
-    <p>Nothing to check today. Enjoy your plants! Next up: {data.next.name}, on {niceDate(data.next.date)}.</p>
+    <p>Nothing to check today. Enjoy your plants! Next up: {data.next.name}, {whenDay(data.next.date, data.today)}.</p>
   </div>
 {/if}
 

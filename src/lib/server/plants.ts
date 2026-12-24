@@ -184,7 +184,7 @@ export interface Event {
 
 export const history = (db: Db, id: number) =>
   db
-    .prepare(`SELECT date, kind, ml FROM events WHERE plant_id = ? ORDER BY id DESC LIMIT ${HISTORY_SIZE}`)
+    .prepare(`SELECT date, kind, ml FROM events WHERE plant_id = ? ORDER BY date DESC, id DESC LIMIT ${HISTORY_SIZE}`)
     .all(id) as Event[]
 
 /** How far this month's feeding round is: a plant is in it if it was fed, or its next check this month brings food. */

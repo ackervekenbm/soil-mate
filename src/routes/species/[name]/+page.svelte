@@ -3,11 +3,11 @@
 
 <script lang="ts">
   import { resolve } from '$app/paths'
+  import { MONTHS } from '#lib/care/dates.ts'
   import type { PageProps } from './$types'
 
   let { data, form }: PageProps = $props()
 
-  const MONTHS = 'January February March April May June July August September October November December'.split(' ')
   const MAX_SOURCES = 8
 
   let values = $derived(form?.values ?? data.values)

@@ -3,10 +3,13 @@
      860x300 CSS px, 2x. The app's light colours; the plant in the card is made up. -->
 <html lang="en">
 <meta charset="utf-8" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=block" />
 <style>
+  @font-face {
+    font-family: Grandstander; src: url('../src/lib/fonts/grandstander.woff2'); font-weight: 100 900;
+    ascent-override: 83%; descent-override: 17%;
+  }
   * { box-sizing: border-box; margin: 0; }
-  body { width: 860px; height: 300px; font-family: Nunito, system-ui, sans-serif; color: #2b2118; }
+  body { width: 860px; height: 300px; font-family: Grandstander, system-ui, sans-serif; color: #2b2118; }
   .banner {
     width: 860px; height: 300px; border-radius: 24px; overflow: hidden;
     background: #eef4e0;
@@ -15,7 +18,7 @@
   .brand { display: flex; flex-direction: column; gap: 22px; }
   .name { display: flex; align-items: center; gap: 18px; }
   .name img { width: 96px; height: 96px; }
-  .name h1 { font-size: 56px; font-weight: 800; letter-spacing: -1px; white-space: nowrap; }
+  .name h1 { font-size: 56px; font-weight: 800; white-space: nowrap; }
   .tag { font-size: 22px; line-height: 1.45; color: #5d5143; max-width: 420px; }
   .tag b { color: #2b2118; }
 

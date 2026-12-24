@@ -23,4 +23,12 @@
     button="Save"
     savedDripMl={data.values.dripMl}
   />
+
+  <details>
+    <summary>Delete {data.name}</summary>
+    <p>This also deletes its history and photo, and can't be undone.</p>
+    <form method="POST" action="{resolve('/plants/[id]', { id: String(data.id) })}?/delete">
+      <button class="danger">Yes, delete {data.name}</button>
+    </form>
+  </details>
 </div>

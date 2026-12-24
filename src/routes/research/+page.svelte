@@ -3,6 +3,8 @@
 
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { resolve } from '$app/paths'
+  import { MONTHS } from '#lib/care/dates.ts'
   import { speciesPath } from '#lib/speciesPath.ts'
   import type { PageProps } from './$types'
 
@@ -61,15 +63,27 @@
           <dt>Light</dt>
           <dd>{p.light}</dd>
           <dt>Plant food</dt>
-          <dd>every {p.feedDays} days, from month {p.feedFrom} to month {p.feedTo}</dd>
+          <dd>every {p.feedDays} days, from {MONTHS[p.feedFrom - 1]} to {MONTHS[p.feedTo - 1]}</dd>
           <dt>Slow drip</dt>
           <dd>{p.dripOk ? 'fine for this plant' : 'not for this plant, it likes to dry out'}</dd>
           <dt>Tips</dt>
           <dd>{p.tips}</dd>
           <dt>Too much water</dt>
-          <dd>{p.overwatered.join(', ')}</dd>
+          <dd>
+            <ul>
+              {#each p.overwatered as sign, i (i)}
+                <li>{sign}</li>
+              {/each}
+            </ul>
+          </dd>
           <dt>Too little water</dt>
-          <dd>{p.underwatered.join(', ')}</dd>
+          <dd>
+            <ul>
+              {#each p.underwatered as sign, i (i)}
+                <li>{sign}</li>
+              {/each}
+            </ul>
+          </dd>
           <dt>Sources</dt>
           <dd>
             <ul>
@@ -77,7 +91,7 @@
                 <li>
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
                   <a class="alone" href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
-                  ({new URL(source.url).hostname})
+                  <span class="quiet">{new URL(source.url).hostname}</span>
                 </li>
               {/each}
             </ul>
@@ -94,10 +108,10 @@
     {/each}
   {/if}
 
-  {#if data.wanted.length}
+  {#snippet steps()}
     <h2>1. Copy this request into an AI chat</h2>
     <p>Use one that can search the web.</p>
-    <textarea readonly rows="12" cols="70" aria-label="Request for the AI chat" value={data.prompt}></textarea>
+    <textarea readonly rows="7" cols="70" aria-label="Request for the AI chat" value={data.prompt}></textarea>
     {#if canCopy}
       <p>
         <button class="main" type="button" onclick={copy}>Copy the request</button>
@@ -108,7 +122,7 @@
     <h2>2. Paste the whole reply here</h2>
     <!-- multipart, because URL encoding can triple a long reply past the server's size limit -->
     <form method="POST" action="?/preview" enctype="multipart/form-data">
-      <textarea name="text" required rows="12" cols="70" aria-label="Reply from the AI chat" value={form?.text ?? ''}
+      <textarea name="text" required rows="7" cols="70" aria-label="Reply from the AI chat" value={form?.text ?? ''}
       ></textarea>
       <p><button class="main">Show the profiles</button></p>
     </form>
@@ -122,13 +136,34 @@
         </li>
       {/each}
     </ul>
+  {/snippet}
+
+  {#if !data.wanted.length}
+    <p>Every species has a profile, so every plant has a schedule.</p>
+    <p><a class="button main" href={resolve('/')}>See what needs a look today</a></p>
+  {:else if form?.preview?.length}
+    <!-- Done already: what counts now is the check above. -->
+    <details>
+      <summary>Ask again, or paste another reply</summary>
+      {@render steps()}
+    </details>
   {:else}
-    <p>Every species has a profile. Nothing to research.</p>
+    {@render steps()}
   {/if}
 </div>
 
 <style>
   textarea {
     margin-bottom: 0.75rem;
+  }
+  h2:not(:first-of-type) {
+    margin-top: 2rem;
+  }
+  li .alone {
+    padding-bottom: 0;
+  }
+  li .quiet {
+    display: block;
+    font-size: 0.95rem;
   }
 </style>
