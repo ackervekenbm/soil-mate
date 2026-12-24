@@ -40,6 +40,13 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   `profileSchema` in `#lib/care/research.ts`. Pasted text is untrusted: keep its
   size limits, render it as text only and link only `https://`. Species names are
   compared with `speciesKey` (case and spacing ignored). The app never calls an AI.
+- **Plants and answers:** `#lib/server/plants.ts` (one zod schema for add and
+  edit) and `#lib/server/answer.ts`. An answer is one transaction and returns
+  null, changing nothing, when out of date, so every answer form posts the
+  `checkDate` it was rendered with. `events` rows are the plant's history.
+- Forms work without JavaScript; `{@attach enhance()}` comes on top. Only a
+  success reloads the page's data, so a stale answer is not a `fail`.
+- Show dates with `niceDate` from `#lib/care/dates.ts`.
 - Settings are environment variables, read with `env()` from
   `#lib/server/env.ts`: `DATA_DIR` (default `./data`), `TZ` (default
   `Europe/Brussels`), `ORIGIN` (the app's address).
