@@ -3,13 +3,15 @@
 
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks'
 import { getDb } from '#lib/server/db.ts'
+import { startDigest } from '#lib/server/digest.ts'
 import { env } from '#lib/server/env.ts'
 import { isAllowedHost } from '#lib/server/guard.ts'
 
 export const init: ServerInit = () => {
   const db = getDb()
+  const stopDigest = startDigest(db)
   // adapter-node emits this on SIGTERM and SIGINT; closing folds the WAL back into the database file.
-  process.on('sveltekit:shutdown', () => db.close())
+  process.on('sveltekit:shutdown', () => void stopDigest().then(() => db.close()))
 }
 
 export const handle: Handle = ({ event, resolve }) => {

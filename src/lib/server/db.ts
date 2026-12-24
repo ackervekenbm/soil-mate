@@ -45,6 +45,11 @@ const SCHEMA = `
     kind TEXT NOT NULL,
     ml INTEGER -- only for a watering
   );
+  -- What the app itself has to remember, such as the day of the last daily message.
+  CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
 `
 
 /** Opens (creating if needed) `soil-mate.db` in `dataDir`. */

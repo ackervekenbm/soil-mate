@@ -50,7 +50,12 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   size and magic bytes. Show one with `PlantPhoto.svelte` and `photoVersion`.
 - **Identification:** `POST /identify` (multipart `images`) asks Pl@ntNet through
   `#lib/server/plantnet.ts`. Its address holds the key: never log or pass on a
-  raw error from that call.
+  raw error from that call, only the status number.
+- **Daily message:** `#lib/server/digest.ts`, started by `init`. A minute timer
+  sends one Telegram message a day, from `REMINDER_HOUR` on; the day is stored in
+  the `settings` table once Telegram accepted it, and a failure is retried after
+  10 minutes. Plain text, no parse mode. The address holds the token: log only
+  the status number and Telegram's `description`.
 - Forms work without JavaScript (identification is the exception);
   `{@attach enhance()}` comes on top. Only a
   success reloads the page's data, so a stale answer is not a `fail`.
@@ -58,7 +63,9 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
 - Settings are environment variables, read with `env()` from
   `#lib/server/env.ts`: `DATA_DIR` (default `./data`), `TZ` (default
   `Europe/Brussels`), `ORIGIN` (the app's address), `PLANTNET_API_KEY` (free
-  Pl@ntNet key; without it photos are only stored).
+  Pl@ntNet key; without it photos are only stored), `TELEGRAM_BOT_TOKEN` and
+  `TELEGRAM_CHAT_ID` (without both there is no daily message), `REMINDER_HOUR`
+  (0 to 23, default 9).
 - There is no login, so `handle` in `src/hooks.server.ts` answers only to
   `localhost`, IP addresses and the host name in `ORIGIN` (DNS rebinding).
 - SvelteKit refuses form posts from any address but `ORIGIN`, so the root layout

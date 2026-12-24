@@ -22,7 +22,8 @@ devDependency, because adapter-node bundles those into `build/`.
 npm run dev          # Vite dev server on :5186
 npm run build        # typecheck, lint, then build:app
 npm run build:app    # only the app build, into build/
-npm start            # node build (PORT, HOST, ORIGIN, DATA_DIR, TZ, PLANTNET_API_KEY)
+npm start            # node build (PORT, HOST, ORIGIN, DATA_DIR, TZ, PLANTNET_API_KEY,
+                     #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, REMINDER_HOUR)
 npm run test:watch   # vitest in watch mode
 npm run lint:fix     # eslint --fix
 ```
