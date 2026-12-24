@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { daysBetween } from './dates.ts'
+import { addDays, daysBetween } from './dates.ts'
 import type { Plant, Profile } from './types.ts'
 
 const SUMMER_FROM = 4 // April
@@ -21,6 +21,7 @@ const TOP_FLUSH_DAYS = 120
 const DRIP_ONLY_SHARE = 0.9
 const WET_STREAK_WARN = 3
 const DRY_STREAK_WARN = 2
+const LARGE_ML = 1000 // from here on in litres, and more than a saucer holds at once
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 const monthOf = (date: string) => Number(date.slice(5, 7))
@@ -35,6 +36,26 @@ export function intervalDays(p: Plant, s: Profile, date: string): number {
   const days = Math.round(base * pot * material * LIGHT_FACTOR[p.light] * p.learned)
   return clamp(days, INTERVAL_MIN_DAYS, INTERVAL_MAX_DAYS)
 }
+
+/** The first day of the season after the one `date` is in. */
+function nextSeason(date: string): string {
+  const year = Number(date.slice(0, 4))
+  const month = monthOf(date)
+  const first = (y: number, m: number) => `${y}-${String(m).padStart(2, '0')}-01`
+  if (month < SUMMER_FROM) return first(year, SUMMER_FROM)
+  return month <= SUMMER_TO ? first(year, SUMMER_TO + 1) : first(year + 1, SUMMER_FROM)
+}
+
+/** When to check after `from`: one interval later, and never far into a new season on the old one's interval. */
+export function nextCheckAfter(p: Plant, s: Profile, from: string): string {
+  const next = addDays(from, intervalDays(p, s, from))
+  const season = nextSeason(from)
+  const cap = addDays(season, intervalDays(p, s, season))
+  return next < cap ? next : cap
+}
+
+/** An amount of water, as a page says it. */
+export const amount = (ml: number) => (ml >= LARGE_ML ? `${(ml / 1000).toFixed(1)} litres` : `${ml} ml`)
 
 /** Water for one watering, to the nearest 10 ml. */
 export function waterMl(p: Pick<Plant, 'potCm' | 'drainage'>): number {
@@ -60,7 +81,7 @@ export function useTop(p: Plant, date: string): boolean {
 
 function topSteps(p: Plant, ml: number, feed: boolean): string[] {
   const steps = [
-    `About ${ml} ml of water, poured on the soil in two slow rounds.`,
+    `About ${amount(ml)} of water, poured on the soil in two slow rounds.`,
     'Round 1: pour half, then wait a few minutes.',
     feed
       ? "Round 2: add plant food at half the label's dose to the rest, then pour it."
@@ -74,8 +95,17 @@ function topSteps(p: Plant, ml: number, feed: boolean): string[] {
 }
 
 function saucerSteps(ml: number, feed: boolean): string[] {
-  const food = feed ? ", with plant food at half the label's dose mixed into the water" : ''
-  return [`About ${ml} ml into the saucer${food}.`, "Wait 30 minutes, then tip out what's left."]
+  const steps = feed
+    ? [
+        // Food goes onto soil that is wet already, never onto dry roots.
+        `About ${amount(ml)} of water in all, into the saucer in two halves.`,
+        'Pour half of it, plain, into the saucer and wait until it is soaked up.',
+        "Mix plant food at half the label's dose into the other half and pour that in too.",
+      ]
+    : [`About ${amount(ml)} into the saucer.`]
+  if (ml >= LARGE_ML) steps.push('That is more than a saucer holds at once: refill the saucer as the pot drinks.')
+  steps.push("Wait 30 minutes, then tip out what's left.")
+  return steps
 }
 
 /** What a page says about a watering, and so what "Watered" on that page records. */
@@ -98,11 +128,11 @@ export function watering(p: Plant, s: Profile, date: string): Watering {
   // A drip holding nearly all of it gets all of it: what is left is too little to pour.
   if (ml === 0 || dripShare >= total * DRIP_ONLY_SHARE) {
     const fill = Math.min(drip, total)
-    return { steps: `Put about ${fill} ml in the slow drip.`, feed, top, ml: fill }
+    return { steps: `Put about ${amount(fill)} in the slow drip.`, feed, top, ml: fill }
   }
   const steps = top ? topSteps(p, ml, feed) : saucerSteps(ml, feed)
   if (drip) {
-    if (!byHand) steps.push(`Then fill the slow drip (${drip} ml).`)
+    if (!byHand) steps.push(`Then fill the slow drip (${amount(drip)}).`)
     else if (feed) steps.push('Feeding day, so leave the slow drip empty this time.')
     else steps.push('For a good rinse, leave the slow drip empty this time.')
   }
@@ -120,7 +150,9 @@ export function warning(p: Plant, s: Profile): string | null {
     )
   }
   if (p.dryStreak >= DRY_STREAK_WARN) {
-    warnings.push('The soil keeps drying out early. Check it sooner, or move the plant to a bigger pot.')
+    warnings.push(
+      'The soil keeps drying out. Maybe you often look after the day I ask. If you look on time, move the plant to a bigger pot.',
+    )
   }
   if (p.dripMl && !s.dripOk) {
     warnings.push('This plant likes its soil to dry out, so leave the slow drip out.')

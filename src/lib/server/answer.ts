@@ -3,7 +3,7 @@
 
 import { z } from 'zod'
 import { addDays, niceDate } from '../care/dates.ts'
-import { instructions, intervalDays, warning, waterMl, type Watering } from '../care/schedule.ts'
+import { instructions, intervalDays, nextCheckAfter, warning, waterMl, type Watering } from '../care/schedule.ts'
 import type { Plant, Profile } from '../care/types.ts'
 import type { Db } from './db.ts'
 import { getPlant, POT_MAX_CM, setPlant, type Event } from './plants.ts'
@@ -55,7 +55,9 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): strin
     case 'stillWet': {
       const learned = learn(p, STILL_WET_FACTOR)
       const days = intervalDays({ ...p, learned }, s, today)
-      const nextCheck = addDays(today, Math.max(RECHECK_MIN_DAYS, Math.round(days * RECHECK_SHARE)))
+      const recheck = addDays(today, Math.max(RECHECK_MIN_DAYS, Math.round(days * RECHECK_SHARE)))
+      const latest = nextCheckAfter({ ...p, learned }, s, today)
+      const nextCheck = recheck < latest ? recheck : latest
       update({ learned, wetStreak: p.wetStreak + 1, dryStreak: 0, awaitingWater: false, nextCheck })
       log(db, p.id, today, given.a)
       return `Don't water it. I'll ask again on ${niceDate(nextCheck)}.`
@@ -65,7 +67,7 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): strin
       return "Okay, I'll ask again tomorrow."
     case 'watered': {
       const { feed, top, ml } = given.shown
-      const nextCheck = addDays(today, intervalDays(p, s, today))
+      const nextCheck = nextCheckAfter(p, s, today)
       update({
         nextCheck,
         awaitingWater: false,

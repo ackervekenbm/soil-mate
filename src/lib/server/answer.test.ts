@@ -217,3 +217,10 @@ it('adds a reached warning to the text', () => {
   set('wetStreak = 2')
   expect(give('stillWet')?.text).toMatch(/keeps staying wet/)
 })
+
+it('does not carry the winter interval far into April', () => {
+  saveProfile(db, { ...fern, summerDays: 5, winterDays: 40 }, TODAY)
+  set("nextCheck = '2026-03-30'")
+  give('watered', '2026-03-30')
+  expect(plant().nextCheck).toBe('2026-04-06')
+})

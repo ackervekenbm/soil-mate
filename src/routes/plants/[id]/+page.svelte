@@ -10,6 +10,7 @@
   import Steps from '#lib/components/Steps.svelte'
   import { focusOn } from '#lib/focusOn.ts'
   import { niceDate } from '#lib/care/dates.ts'
+  import { amount } from '#lib/care/schedule.ts'
   import { SYMPTOMS } from '#lib/care/symptoms.ts'
   import { speciesPath } from '#lib/speciesPath.ts'
   import type { PageProps } from './$types'
@@ -96,7 +97,7 @@
         {/if}
       </dd>
       <dt>Water each time</dt>
-      <dd>about {data.amount} ml (a starting point, not an exact number)</dd>
+      <dd>about {amount(data.amount)} (a starting point, not an exact number)</dd>
       <dt>Last watered</dt>
       <dd>{plant.lastWatered ? niceDate(plant.lastWatered) : 'not yet'}</dd>
       <dt>Last fed</dt>
@@ -143,7 +144,7 @@
     <h2>History</h2>
     <ul>
       {#each data.history as event, i (i)}
-        <li>{niceDate(event.date)}: {event.kind === 'watered' ? `Watered with ${event.ml} ml` : EVENTS[event.kind]}</li>
+        <li>{niceDate(event.date)}: {event.kind === 'watered' ? `Watered with ${amount(event.ml!)}` : EVENTS[event.kind]}</li>
       {:else}
         <li>Nothing yet.</li>
       {/each}

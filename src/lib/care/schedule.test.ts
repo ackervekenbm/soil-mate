@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest'
-import { feedDue, instructions, intervalDays, useTop, warning, waterMl } from '#lib/care/schedule.ts'
+import { amount, feedDue, instructions, intervalDays, nextCheckAfter, useTop, warning, waterMl } from '#lib/care/schedule.ts'
 import type { Plant, Profile } from '#lib/care/types.ts'
 
 const plant = (over: Partial<Plant> = {}): Plant => ({
@@ -54,6 +54,29 @@ describe('intervalDays', () => {
   it('stays between 2 and 90 days', () => {
     expect(intervalDays(plant(), profile({ summerDays: 1 }), JULY)).toBe(2)
     expect(intervalDays(plant(), profile({ summerDays: 200 }), JULY)).toBe(90)
+  })
+})
+
+describe('amount', () => {
+  it.each([
+    [990, '990 ml'],
+    [1000, '1.0 litres'],
+    [3390, '3.4 litres'],
+  ])('writes %i ml as %s', (ml, words) => expect(amount(ml)).toBe(words))
+})
+
+describe('nextCheckAfter', () => {
+  const s = profile({ summerDays: 10, winterDays: 40 })
+  it.each([
+    ['2026-07-01', '2026-07-11'],
+    ['2026-03-30', '2026-04-11'], // not 9 May: April plus 10 days
+    ['2026-03-01', '2026-04-10'], // 40 days ends before 11 April
+    ['2026-12-20', '2027-01-29'],
+  ])('after %s is %s', (from, next) => expect(nextCheckAfter(plant(), s, from)).toBe(next))
+
+  it('is capped going into winter too', () => {
+    const thirsty = profile({ summerDays: 30, winterDays: 3 })
+    expect(nextCheckAfter(plant(), thirsty, '2026-09-20')).toBe('2026-10-04')
   })
 })
 
@@ -147,10 +170,25 @@ describe('instructions', () => {
     )
   })
 
-  it('into the saucer, with food in the water', () => {
-    const t = text({ ...saucer, ...due })
-    expect(t).toContain("About 420 ml into the saucer, with plant food at half the label's dose mixed into the water.")
-    expect(t).toContain("tip out what's left")
+  it('into the saucer, with the food onto soil that is wet already', () => {
+    expect(text({ ...saucer, ...due })).toBe(
+      'About 420 ml of water in all, into the saucer in two halves.\n' +
+        'Pour half of it, plain, into the saucer and wait until it is soaked up.\n' +
+        "Mix plant food at half the label's dose into the other half and pour that in too.\n" +
+        "Wait 30 minutes, then tip out what's left.",
+    )
+  })
+
+  it.each([{ ...fed }, { ...due }])('says to refill a saucer that a large amount does not fit in (%o)', (food) => {
+    expect(text({ ...saucer, ...food, potCm: 30 })).toContain('refill the saucer as the pot drinks')
+    expect(text({ ...saucer, ...food })).not.toContain('refill')
+  })
+
+  it('gives large amounts in litres', () => {
+    expect(text({ ...fed, potCm: 30 })).toContain('About 3.4 litres of water')
+    expect(text({ ...saucer, ...fed, potCm: 30 })).toContain('About 3.4 litres into the saucer')
+    expect(text({ ...fed, potCm: 40, dripMl: 2000 })).toContain('fill the slow drip (2.0 litres)')
+    expect(text({ ...fed, potCm: 22, dripMl: 2000 })).toBe('Put about 1.3 litres in the slow drip.')
   })
 
   it('from the top now and then for a saucer plant', () => {
@@ -239,7 +277,7 @@ describe('instructions', () => {
 
 describe('warning', () => {
   const wet = /drain.*pot.*light/
-  const dry = /sooner.*bigger pot/
+  const dry = /after the day I ask.*bigger pot/
 
   it('is null when all is well', () => {
     expect(warning(plant({ wetStreak: 2, dryStreak: 1, dripMl: 120 }), profile())).toBeNull()
