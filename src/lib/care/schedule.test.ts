@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest'
-import { amount, feedDue, instructions, intervalDays, nextCheckAfter, useTop, warning, waterMl } from '#lib/care/schedule.ts'
+import { amount, feedDue, intervalDays, nextCheckAfter, useTop, warning, waterMl, watering } from '#lib/care/schedule.ts'
 import type { Plant, Profile } from '#lib/care/types.ts'
 
 const plant = (over: Partial<Plant> = {}): Plant => ({
@@ -140,9 +140,9 @@ describe('useTop', () => {
   })
 })
 
-describe('instructions', () => {
+describe('the steps of a watering', () => {
   const saucer = { method: 'saucer' as const, lastTopWatered: '2026-07-01' }
-  const text = (over: Partial<Plant>) => instructions(plant(over), profile(), JULY)
+  const text = (over: Partial<Plant>) => watering(plant(over), profile(), JULY).steps
 
   it('from the top', () => {
     expect(text(fed)).toBe(
@@ -233,8 +233,8 @@ describe('instructions', () => {
   ] as const)('never mentions the slow drip on a plant that wants to dry out (%s, %o, %i ml)', (method, food, dripMl) => {
     const over = { method, lastTopWatered: '2026-07-01', ...food }
     const s = profile({ dripOk: false })
-    const t = instructions(plant({ ...over, dripMl }), s, JULY)
-    expect(t).toBe(instructions(plant(over), s, JULY))
+    const t = watering(plant({ ...over, dripMl }), s, JULY).steps
+    expect(t).toBe(watering(plant(over), s, JULY).steps)
     expect(t).toContain('About 420 ml')
   })
 

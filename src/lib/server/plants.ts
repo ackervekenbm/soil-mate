@@ -187,7 +187,7 @@ export const history = (db: Db, id: number) =>
     .prepare(`SELECT date, kind, ml FROM events WHERE plant_id = ? ORDER BY id DESC LIMIT ${HISTORY_SIZE}`)
     .all(id) as Event[]
 
-/** How far this month's feeding round is: a plant is in it if it was fed or is to be fed this month. */
+/** How far this month's feeding round is: a plant is in it if it was fed, or its next check this month brings food. */
 export function feedingRound(db: Db, today: string): { done: number; total: number } {
   const [year, month] = today.split('-').map(Number)
   const lastDay = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
@@ -197,7 +197,7 @@ export function feedingRound(db: Db, today: string): { done: number; total: numb
     const profile = getProfile(db, plant.species)
     if (!profile) continue
     if (plant.lastFed?.slice(0, 7) === today.slice(0, 7)) done++
-    else if (feedDue(plant, profile, lastDay)) left++
+    else if (plant.nextCheck! <= lastDay && feedDue(plant, profile, lastDay)) left++
   }
   return { done, total: done + left }
 }

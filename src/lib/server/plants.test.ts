@@ -224,13 +224,16 @@ it('counts the feeding round of this month', () => {
   const [fed, , soon] = [add(), add(), add(), add({ species: 'Testus palm' })]
   set(fed, "lastFed = '2026-05-02'")
   set(soon, "lastFed = '2026-04-28'") // two weeks have passed before the month is over
+  db.exec("UPDATE plants SET nextCheck = '2026-05-31' WHERE nextCheck IS NOT NULL")
   expect(feedingRound(db, '2026-05-03')).toEqual({ done: 1, total: 3 })
+  set(soon, "nextCheck = '2026-06-01'")
+  expect(feedingRound(db, '2026-05-03')).toEqual({ done: 1, total: 2 })
   expect(feedingRound(db, TODAY)).toEqual({ done: 0, total: 0 })
 })
 
 it('leaves a plant that skips this round out of the count', () => {
   saveProfile(db, { ...fern, feedDays: 60 }, TODAY)
-  set(add(), "lastFed = '2026-04-10'")
+  set(add(), "lastFed = '2026-04-10', nextCheck = '2026-05-04'")
   expect(feedingRound(db, '2026-05-03')).toEqual({ done: 0, total: 0 })
 })
 

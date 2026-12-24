@@ -3,7 +3,7 @@
 
 import { z } from 'zod'
 import { addDays, dayName, daysBetween, niceDate } from '../care/dates.ts'
-import { instructions, intervalDays, nextCheckAfter, warning, waterMl, watering, type Watering } from '../care/schedule.ts'
+import { intervalDays, nextCheckAfter, warning, waterMl, watering, type Watering } from '../care/schedule.ts'
 import type { Plant, Profile } from '../care/types.ts'
 import type { Db } from './db.ts'
 import { endUndo, getPlant, POT_MAX_CM, setPlant, type Event } from './plants.ts'
@@ -70,8 +70,8 @@ type Given =
   | { a: Exclude<Answer, 'watered' | 'wateredThen'> }
   | { a: 'watered' | 'wateredThen'; shown: Shown }
 
-/** Applies one answer and returns what to tell the user; `note` replaces that where the page shows the steps. */
-function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): { text: string; note?: string } {
+/** Applies one answer and returns what to tell the user. After "dry" the page itself shows the steps. */
+function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): string {
   const update = (fields: Partial<Plant>) => setPlant(db, p.id, fields)
   switch (given.a) {
     case 'dry':
@@ -89,15 +89,13 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): { tex
         ...(teaches && { dryStreak: p.dryStreak + 1, learned: learn(p, BONE_DRY_FACTOR) }),
       })
       log(db, p.id, today, given.a)
-      const found = tooLate
+      return tooLate
         ? "It's been a while since the last watering I know of, so I won't change the schedule. That's fine."
         : teaches
           ? "Bone dry. I'll check a bit sooner next time."
           : bone
             ? 'Bone dry.'
             : 'Dry, so it gets water.'
-      const text = instructions({ ...p, dryOn: today, boneDry: bone }, s, today)
-      return { text, note: found }
     }
     case 'stillWet': {
       // Wet soil that was found dry days ago has been watered since, without "Watered" being tapped.
@@ -115,11 +113,11 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): { tex
       if (due && due > nextCheck) nextCheck = due
       update({ dryOn: null, nextCheck, ...(teaches && { learned, wetStreak: p.wetStreak + 1, dryStreak: 0 }) })
       log(db, p.id, today, given.a)
-      return { text: `Don't water it. I'll ask again on ${niceDate(nextCheck)}.` }
+      return `Don't water it. I'll ask again on ${niceDate(nextCheck)}.`
     }
     case 'later':
       update({ nextCheck: addDays(today, 1) })
-      return { text: "Okay, I'll ask again tomorrow." }
+      return "Okay, I'll ask again tomorrow."
     case 'watered':
     case 'wateredThen': {
       const { feed, top, ml } = given.shown
@@ -137,7 +135,7 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): { tex
       const done = day === today ? 'Watered.' : `Watered on ${dayName(day, today)}.`
       const next =
         nextCheck > today ? `I'll ask about the soil again on ${niceDate(nextCheck)}.` : 'It is due for a check now.'
-      return { text: `${done} ${next}` }
+      return `${done} ${next}`
     }
   }
 }
@@ -201,7 +199,7 @@ export function answer(
   today: string,
   shown?: Shown, // needed for "watered" and "wateredThen"
   dryOn?: string, // the earlier day the page named, for "wateredThen"
-): { plant: Plant; text: string; note?: string; undo: number | null } | null {
+): { plant: Plant; text: string; undo: number | null } | null {
   return db.transaction(() => {
     const plant = getPlant(db, plantId)
     const profile = plant && getProfile(db, plant.species)
@@ -221,7 +219,7 @@ export function answer(
 
     endUndo(db, plantId)
     const last = db.prepare('SELECT coalesce(max(id), 0) FROM events').pluck().get() as number
-    const { text, note } = apply(db, plant, profile, given, today)
+    const said = apply(db, plant, profile, given, today)
     // "Later" logs nothing, and so can't be undone.
     const before: Before = { ...careOf(plant), given: today }
     db.prepare('UPDATE events SET before = ? WHERE id = (SELECT min(id) FROM events WHERE id > ?)').run(
@@ -229,8 +227,8 @@ export function answer(
       last,
     )
     const after = getPlant(db, plantId)!
-    const all = [text, warning(after, profile)].filter(Boolean).join('\n')
-    return { plant: after, text: all, note, undo: undoable(db, plantId, today) }
+    const text = [said, warning(after, profile)].filter(Boolean).join('\n')
+    return { plant: after, text, undo: undoable(db, plantId, today) }
   })()
 }
 
@@ -252,5 +250,5 @@ export function answerForm(
   const result =
     a && answer(db, plantId, String(form.get('checkDate')), a, today, shown, String(form.get('dryOn') ?? ''))
   if (!result) return handled
-  return { message: `${result.plant.name}: ${result.note ?? result.text}`, plantId, undo: result.undo }
+  return { message: `${result.plant.name}: ${result.text}`, plantId, undo: result.undo }
 }

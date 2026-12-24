@@ -121,7 +121,8 @@ works over HTTPS or on `localhost`; elsewhere, select the text and copy it.
 - Correcting a species or moving a plant to another pot can bring its next check forward.
 
 **The amounts are starting points, not exact numbers.** They come from the pot's
-size. Your finger in the soil decides.
+size. Your finger in the soil decides. The schedule's summer runs from April to
+September, so it fits the northern half of the world.
 
 </details>
 

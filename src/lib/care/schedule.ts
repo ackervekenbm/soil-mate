@@ -56,7 +56,7 @@ export function nextCheckAfter(p: Plant, s: Profile, from: string): string {
 
 /**
  * The next check after a plant or its profile was corrected. A shorter interval brings it forward,
- * to today at the soonest (tomorrow when watered today). It never moves later.
+ * to today at the soonest. It never moves later.
  */
 export function correctedCheck(old: Plant, oldProfile: Profile, p: Plant, s: Profile, today: string): string | null {
   const { nextCheck, lastWatered } = p
@@ -64,8 +64,7 @@ export function correctedCheck(old: Plant, oldProfile: Profile, p: Plant, s: Pro
   const due = nextCheckAfter(p, s, lastWatered)
   // Not for any other edit: a check postponed by "still wet" or "later" stays.
   if (due >= nextCheckAfter(old, oldProfile, lastWatered)) return nextCheck
-  const soonest = lastWatered === today ? addDays(today, 1) : today
-  const to = due > soonest ? due : soonest
+  const to = due > today ? due : today
   return to < nextCheck ? to : nextCheck
 }
 
@@ -164,9 +163,6 @@ export function watering(p: Plant, s: Profile, date: string): Watering {
   }
   return { steps: steps.join('\n'), feed, top, ml: ml + dripShare }
 }
-
-/** How to water today, one step per line. */
-export const instructions = (p: Plant, s: Profile, date: string) => watering(p, s, date).steps
 
 export function warning(p: Plant, s: Profile): string | null {
   const warnings: string[] = []

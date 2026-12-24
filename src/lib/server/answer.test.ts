@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { fern } from '#lib/care/fern.fixture.ts'
-import { instructions, watering } from '#lib/care/schedule.ts'
+import { watering } from '#lib/care/schedule.ts'
 import type { Plant } from '#lib/care/types.ts'
 import { answer, careView, undo, undoable, type Answer } from './answer.ts'
 import { openDb, type Db } from './db.ts'
@@ -63,10 +63,10 @@ it.each(['dry', 'boneDry', 'stillWet', 'later'] as const)('refuses %s before the
   expect(plant()).toEqual(before)
 })
 
-it('waits for water after dry, and says how to water', () => {
+it('waits for water after dry', () => {
   set('wetStreak = 2, dryStreak = 1')
   const result = give('dry')
-  expect(result?.text).toBe(instructions(plant(), fern, TODAY))
+  expect(result?.text).toBe('Dry, so it gets water.')
   expect(result?.plant).toEqual(plant())
   expect(plant()).toMatchObject({ dryOn: TODAY, boneDry: false, wetStreak: 0, dryStreak: 0, learned: 1, nextCheck: TODAY })
   expect(kinds()).toEqual([['dry', null]])
@@ -74,7 +74,7 @@ it('waits for water after dry, and says how to water', () => {
 
 it('checks sooner after bone dry', () => {
   set("wetStreak = 2, dryStreak = 1, lastWatered = '2026-12-15'")
-  expect(give('boneDry')?.text).toContain('ml')
+  expect(give('boneDry')?.text).toMatch(/check a bit sooner.*\n.*keeps drying out/)
   expect(plant()).toMatchObject({ dryOn: TODAY, boneDry: true, wetStreak: 0, dryStreak: 2, learned: 0.85 })
   expect(kinds()).toEqual([['boneDry', null]])
 })
@@ -282,8 +282,8 @@ it.each([
   set(`lastWatered = '${lastWatered}', wetStreak = 1`)
   const result = give('boneDry')!
   expect(plant()).toMatchObject({ learned, dryStreak, wetStreak: 0, dryOn: TODAY })
-  if (dryStreak) expect(result.note).not.toMatch(/a while/)
-  else expect(result.note).toMatch(/a while since the last watering I know of.*That's fine/)
+  if (dryStreak) expect(result.text).not.toMatch(/a while/)
+  else expect(result.text).toMatch(/a while since the last watering I know of.*That's fine/)
 })
 
 it('does not call a day or two late on a short interval', () => {
