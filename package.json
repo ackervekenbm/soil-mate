@@ -19,6 +19,7 @@
     "lint": "eslint . && node scripts/check-headers.mjs",
     "lint:fix": "eslint . --fix",
     "icons": "node scripts/gen-icons.mjs",
+    "seed": "node --experimental-strip-types scripts/seed-demo.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "start": "BODY_SIZE_LIMIT=10M node build"
