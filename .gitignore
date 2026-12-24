@@ -5,6 +5,7 @@ data/
 *.db*
 .env
 .env.*
+!.env.example
 .superpowers/
 coverage/
 
