@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest'
-import { addDays, today } from '#lib/care/dates.ts'
+import { addDays, daysBetween, today } from '#lib/care/dates.ts'
 
 describe('today', () => {
   it('is the date in the given time zone, not in UTC', () => {
@@ -21,5 +21,15 @@ describe('addDays', () => {
     ['2026-03-01', -1, '2026-02-28'],
   ])('%s + %i is %s', (date, n, result) => {
     expect(addDays(date, n)).toBe(result)
+  })
+})
+
+describe('daysBetween', () => {
+  it.each([
+    ['2026-07-01', '2026-07-01', 0],
+    ['2026-12-31', '2027-01-01', 1],
+    ['2026-03-28', '2026-03-30', 2], // across the switch to summer time
+  ])('from %s to %s is %i', (from, to, days) => {
+    expect(daysBetween(from, to)).toBe(days)
   })
 })
