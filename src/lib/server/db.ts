@@ -1,32 +1,32 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
-import Database from 'better-sqlite3';
-import { env } from './env.ts';
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import Database from 'better-sqlite3'
+import { env } from './env.ts'
 
-export type Db = Database.Database;
+export type Db = Database.Database
 
 // Every table is created here, with CREATE TABLE IF NOT EXISTS.
-const SCHEMA = '';
+const SCHEMA = ''
 
 /** Opens (creating if needed) `soil-mate.db` in `dataDir`. */
 export function openDb(dataDir: string): Db {
-  mkdirSync(dataDir, { recursive: true });
-  const db = new Database(join(dataDir, 'soil-mate.db'));
-  db.pragma('journal_mode = WAL');
-  db.pragma('synchronous = FULL'); // the default here (NORMAL) can lose the last saves in a power cut
-  db.pragma('foreign_keys = ON');
-  db.exec(SCHEMA);
+  mkdirSync(dataDir, { recursive: true })
+  const db = new Database(join(dataDir, 'soil-mate.db'))
+  db.pragma('journal_mode = WAL')
+  db.pragma('synchronous = FULL') // the default here (NORMAL) can lose the last saves in a power cut
+  db.pragma('foreign_keys = ON')
+  db.exec(SCHEMA)
   // Baseline for future migrations; never lowers the version a newer build has set.
-  if (db.pragma('user_version', { simple: true }) === 0) db.pragma('user_version = 1');
-  return db;
+  if (db.pragma('user_version', { simple: true }) === 0) db.pragma('user_version = 1')
+  return db
 }
 
-let shared: Db | undefined;
+let shared: Db | undefined
 
 /** The app's database. `init` in hooks.server.ts opens it, so that importing or building never does. */
 export function getDb(): Db {
-  return (shared ??= openDb(env('DATA_DIR', 'data')));
+  return (shared ??= openDb(env('DATA_DIR', 'data')))
 }

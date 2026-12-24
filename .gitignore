@@ -2,8 +2,7 @@ node_modules/
 .svelte-kit/
 build/
 data/
-*.db
-*.db-*
+*.db*
 .env
 .env.*
 .superpowers/

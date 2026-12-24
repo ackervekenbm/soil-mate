@@ -3,5 +3,5 @@
 
 // An empty setting counts as unset.
 export function env(name: string, fallback: string): string {
-  return process.env[name] || fallback;
+  return process.env[name] || fallback
 }
