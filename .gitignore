@@ -1,0 +1,12 @@
+node_modules/
+.svelte-kit/
+build/
+data/
+*.db
+*.db-*
+.env
+.superpowers/
+coverage/
+
+# Private planning docs (spec, plan, mockups) stay local
+docs/superpowers/
