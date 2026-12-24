@@ -18,11 +18,13 @@ const WATER_SHARE_DRAINED = 0.2
 const WATER_SHARE_UNDRAINED = 0.1
 const FEED_GAP_MIN_DAYS = 14
 const TOP_FLUSH_DAYS = 120
+const DRIP_ONLY_SHARE = 0.9
 const WET_STREAK_WARN = 3
 const DRY_STREAK_WARN = 2
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 const monthOf = (date: string) => Number(date.slice(5, 7))
+const roundTo10 = (ml: number) => Math.round(ml / 10) * 10
 
 /** Days until the next soil check. */
 export function intervalDays(p: Plant, s: Profile, date: string): number {
@@ -37,7 +39,7 @@ export function intervalDays(p: Plant, s: Profile, date: string): number {
 /** Water for one watering, to the nearest 10 ml. */
 export function waterMl(p: Pick<Plant, 'potCm' | 'drainage'>): number {
   const soil = (Math.PI / 4) * p.potCm ** 3 * SOIL_SHARE_OF_CUBE
-  return Math.round((soil * (p.drainage ? WATER_SHARE_DRAINED : WATER_SHARE_UNDRAINED)) / 10) * 10
+  return Math.max(10, roundTo10(soil * (p.drainage ? WATER_SHARE_DRAINED : WATER_SHARE_UNDRAINED)))
 }
 
 export function feedDue(p: Plant, s: Profile, date: string): boolean {
@@ -85,8 +87,9 @@ export function instructions(p: Plant, s: Profile, date: string): string {
   // Food and a saucer plant's rinse both need all the water poured in by hand.
   const byHand = feed || (top && p.method === 'saucer')
   const dripShare = byHand ? 0 : drip
-  if (drip && dripShare >= total) return `Put about ${total} ml in the slow drip.`
-  const ml = total - dripShare
+  const ml = roundTo10(total - dripShare)
+  // A drip holding nearly all of it gets all of it: what is left is too little to pour.
+  if (ml === 0 || dripShare >= total * DRIP_ONLY_SHARE) return `Put about ${Math.min(drip, total)} ml in the slow drip.`
   const steps = top ? topSteps(p, ml, feed) : saucerSteps(ml, feed)
   if (drip) {
     if (!byHand) steps.push(`Then fill the slow drip (${drip} ml).`)

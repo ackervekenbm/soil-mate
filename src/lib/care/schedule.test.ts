@@ -62,6 +62,10 @@ describe('waterMl', () => {
     expect(waterMl({ potCm: 15, drainage: true })).toBe(420)
     expect(waterMl({ potCm: 15, drainage: false })).toBe(210)
   })
+
+  it.each([4, 4.3])('is never nothing, even for a %f cm pot', (potCm) => {
+    expect(waterMl({ potCm, drainage: false })).toBe(10)
+  })
 })
 
 describe('feedDue', () => {
@@ -194,6 +198,27 @@ describe('instructions', () => {
     const t = instructions(plant({ ...over, dripMl }), s, JULY)
     expect(t).toBe(instructions(plant(over), s, JULY))
     expect(t).toContain('About 420 ml')
+  })
+
+  it.each([
+    [123, 300],
+    [377, 40],
+  ])('rounds what is left next to a %i ml slow drip to %i ml', (dripMl, ml) => {
+    const t = text({ ...fed, dripMl })
+    expect(t).toContain(`About ${ml} ml of water`)
+    expect(t).toContain(`fill the slow drip (${dripMl} ml)`)
+  })
+
+  it.each([
+    [378, 378],
+    [415, 415],
+    [500, 420],
+  ])('uses only a %i ml slow drip that holds 90% or more, with %i ml', (dripMl, ml) => {
+    expect(text({ ...fed, dripMl })).toBe(`Put about ${ml} ml in the slow drip.`)
+  })
+
+  it('never pours 0 ml next to a slow drip in a tiny pot', () => {
+    expect(text({ ...fed, potCm: 4, drainage: false, dripMl: 8 })).toBe('Put about 8 ml in the slow drip.')
   })
 
   it('takes the slow drip out of the smaller amount without a drainage hole', () => {
