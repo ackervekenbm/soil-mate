@@ -19,8 +19,7 @@ export const load: PageServerLoad = () => {
       plant,
       photo: photoVersion(db, plant),
       question: profile.check,
-      wateredToday: plant.lastWatered === today,
-      ...careView(plant, profile, today),
+      ...careView(db, plant, profile, today),
       warning: warning(plant, profile),
     }
   })

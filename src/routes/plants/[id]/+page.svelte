@@ -61,18 +61,14 @@
               <Missed {plant} missed={data.missed} />
             {/if}
             <p class="question">{data.profile.check}</p>
-          {:else if !data.wateredToday}
+          {:else}
             <p>Water it like this, then tap Watered:</p>
             <Steps steps={data.watering?.steps ?? ''} />
           {/if}
           <AnswerButtons
             {plant}
             watering={data.watering}
-            answers={!awaiting
-              ? ['dry', 'boneDry', 'stillWet', 'later']
-              : data.wateredToday
-                ? ['stillWet', 'later']
-                : ['watered', 'stillWet', 'later']}
+            answers={awaiting ? ['watered', 'stillWet', 'later'] : ['dry', 'boneDry', 'stillWet', 'later']}
           />
         </section>
       {/if}

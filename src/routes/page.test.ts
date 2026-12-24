@@ -54,14 +54,9 @@ it('says on Today that the amount is a starting point, and posts what the steps 
 
 it('offers no second watering on the day of one', () => {
   const watered = { ...plant, lastWatered: '2026-12-24' }
-  const pages = [
-    today({ due: [{ ...due, plant: watered, wateredToday: true }] }),
-    detail({ plant: watered, wateredToday: true }),
-  ]
-  for (const body of pages) {
-    expect(body).toContain('You watered it today')
-    expect(body).not.toContain(WATERED)
-  }
+  const body = detail({ plant: watered, due: false, dryToday: false, wateredToday: true })
+  expect(body).toContain('You watered it today')
+  expect(body).not.toContain(WATERED)
 })
 
 it('has nothing to say about checking when no plant has a check date', () => {
@@ -95,7 +90,7 @@ it('names the plant for each group of answer buttons', () => {
   expect(today({ due: [due] })).toMatch(/role="group"[^>]*aria-label="Fred"/)
 })
 
-const missed = { date: '2026-12-22', day: 'Tuesday', watering }
+const missed = { date: '2026-12-22', day: 'Tuesday', watering, undo: 7 }
 
 it('asks about an earlier dry day and shows no steps', () => {
   const pages = [
@@ -106,6 +101,7 @@ it('asks about an earlier dry day and shows no steps', () => {
     expect(body).toContain('You found it dry on Tuesday. Did you water it then?')
     expect(body).toContain('Yes, I watered it on Tuesday')
     expect(body).toMatch(/name="dryOn" value="2026-12-22"/)
+    expect(body).toMatch(/name="eventId" value="7"/)
     expect(body).toContain(fern.check)
     expect(body).toContain('value="boneDry"')
     expect(body).not.toContain('Pour it.')

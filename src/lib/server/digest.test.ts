@@ -59,9 +59,7 @@ describe('sendDigest', () => {
     expect(fetchFn).toHaveBeenCalledOnce()
   })
 
-  it('sends nothing when no plant is due or waiting, or all were watered today', async () => {
-    const watered = add('Wet')
-    setPlant(db, watered, { lastWatered: '2026-12-24' })
+  it('sends nothing when no plant is due or waiting', async () => {
     setPlant(db, add('Later'), { nextCheck: '2026-12-25' })
     const fetchFn = telegram()
     await sendDigest(db, cfg, WINTER, fetchFn)

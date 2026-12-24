@@ -35,7 +35,7 @@ export const load: PageServerLoad = ({ params, url }) => {
     wateredToday: plant.lastWatered === today,
     dryToday: plant.dryOn === today,
     undo: undoable(db, plant.id, today),
-    missed: profile && careView(plant, profile, today).missed,
+    missed: profile && careView(db, plant, profile, today).missed,
     amount: waterMl(plant),
     watering: profile && watering(plant, profile, today),
     warning: profile && warning(plant, profile),

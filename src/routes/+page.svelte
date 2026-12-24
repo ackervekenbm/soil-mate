@@ -35,7 +35,7 @@
 {/if}
 
 <div class="due">
-  {#each data.due as { plant, photo, question, wateredToday, watering, missed, warning } (plant.id)}
+  {#each data.due as { plant, photo, question, watering, missed, warning } (plant.id)}
     <section class="card" id="plant-{plant.id}">
       <div class="who">
         <PlantPhoto id={plant.id} name={plant.name} version={photo} small />
@@ -47,13 +47,10 @@
         plantId={plant.id}
         eventId={form?.plantId === plant.id ? form.undo : null}
       />
-      {#if wateredToday}
-        <p>You watered it today.</p>
-      {/if}
-      {#if watering && !wateredToday}
+      {#if watering}
         <p>Water it like this, then tap Watered. The amount is a starting point, not an exact number.</p>
         <Steps steps={watering.steps} />
-      {:else if !watering}
+      {:else}
         {#if missed}
           <Missed {plant} {missed} />
         {/if}
@@ -65,11 +62,7 @@
       <AnswerButtons
         {plant}
         {watering}
-        answers={!watering
-          ? ['dry', 'boneDry', 'stillWet', 'later']
-          : wateredToday
-            ? ['stillWet', 'later']
-            : ['watered', 'stillWet', 'later']}
+        answers={watering ? ['watered', 'stillWet', 'later'] : ['dry', 'boneDry', 'stillWet', 'later']}
       />
     </section>
   {/each}

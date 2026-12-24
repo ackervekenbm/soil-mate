@@ -111,7 +111,7 @@ works over HTTPS or on `localhost`; elsewhere, select the text and copy it.
 
 - Each plant that is due asks its own question, such as "Is the top 5 cm of soil dry?"
 - **Dry** or **Bone dry** shows how much water and how to pour it. Tap **Watered** when you have done it.
-- Forgot to tap it? The next day the plant asks its question again, with a **Yes, I watered it on …** button.
+- Forgot to tap it? The next day the plant asks its question again, with a **Yes, I watered it on …** button and, for a wrong tap, **No, I tapped that by mistake**.
 - **Still wet**: don't water. **Later**: it asks again tomorrow.
 - **Undo** takes back your latest answer of the day (not **Later**), on Today or on the plant's page. Editing the plant or its species ends that.
 - Three times still wet, or twice bone dry, and it tells you what to check.

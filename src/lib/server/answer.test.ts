@@ -206,7 +206,7 @@ it('asks the soil question again after later, without the steps', () => {
   give('dry')
   give('later')
   expect(duePlants(db, TODAY)).toEqual([])
-  expect(careView(plant(), fern, '2026-12-25')).toMatchObject({ watering: null, missed: { date: TODAY } })
+  expect(careView(db, plant(), fern, '2026-12-25')).toMatchObject({ watering: null, missed: { date: TODAY } })
   expect(give('dry', '2026-12-25')).not.toBeNull()
   expect(give('watered', '2026-12-25')).not.toBeNull()
   expect(duePlants(db, '2027-01-02')).toEqual([])
@@ -215,12 +215,12 @@ it('asks the soil question again after later, without the steps', () => {
 
 it('shows the steps only on the day the soil was found dry', () => {
   give('dry')
-  expect(careView(plant(), fern, TODAY)).toMatchObject({ watering: { ml: 420 }, missed: null })
-  expect(careView(plant(), fern, '2026-12-27')).toMatchObject({
+  expect(careView(db, plant(), fern, TODAY)).toMatchObject({ watering: { ml: 420 }, missed: null })
+  expect(careView(db, plant(), fern, '2026-12-27')).toMatchObject({
     watering: null,
     missed: { date: TODAY, day: 'Thursday' },
   })
-  expect(careView(plant(), fern, '2027-01-02').missed?.day).toBe('Thursday 24 December')
+  expect(careView(db, plant(), fern, '2027-01-02').missed?.day).toBe('Thursday 24 December')
 })
 
 it.each(['dry', 'boneDry'] as const)('learns nothing from a second find before any watering (%s)', (second) => {
@@ -233,7 +233,7 @@ it.each(['dry', 'boneDry'] as const)('learns nothing from a second find before a
 
 /** The "Yes, I watered it on …" button of a page opened on `date`. */
 function watered(date: string) {
-  const { missed } = careView(plant(), fern, date)
+  const { missed } = careView(db, plant(), fern, date)
   return answer(db, id, plant().nextCheck!, 'wateredThen', date, missed!.watering, missed!.date)
 }
 
@@ -374,6 +374,22 @@ it('takes back an answer given today about an earlier day, not one given yesterd
   const late = watered(TOMORROW)!.undo!
   expect(undo(db, id, late, '2026-12-26')).toBeNull()
   expect(undoable(db, id, '2026-12-26')).toBeNull()
+})
+
+it('takes back a dry tapped by mistake on an earlier day, while the page still asks about it', () => {
+  set("lastWatered = '2026-12-10'")
+  const before = plant()
+  give('boneDry')
+  const eventId = careView(db, plant(), fern, TOMORROW).missed!.undo!
+  expect(undoable(db, id, TOMORROW)).toBeNull()
+  expect(undo(db, id, eventId, TOMORROW)).toEqual(before)
+  give('stillWet', TOMORROW)
+  expect(plant().nextCheck).toBe('2026-12-28') // a recheck soon, not an interval after a watering that never was
+  expect(undo(db, id, eventId, TOMORROW)).toBeNull()
+
+  give('dry', '2026-12-28')
+  give('later', '2026-12-28')
+  expect(careView(db, plant(), fern, '2026-12-29').missed!.undo).toBeNull()
 })
 
 it('keeps a double tap on an old Undo from taking back the answer given after it', () => {

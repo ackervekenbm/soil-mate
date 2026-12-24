@@ -42,12 +42,18 @@ function log(db: Db, id: number, date: string, kind: Event['kind'], ml: number |
 }
 
 /** What a page shows about a plant on `today`: how to water it, or the day it was found dry and maybe watered. */
-export function careView(p: Plant, s: Profile, today: string) {
+export function careView(db: Db, p: Plant, s: Profile, today: string) {
+  const last = lastAnswer(db, p.id)
   return {
     watering: p.dryOn === today ? watering(p, s, today) : null,
     missed:
       p.dryOn !== null && p.dryOn < today
-        ? { date: p.dryOn, day: dayName(p.dryOn, today), watering: watering(p, s, p.dryOn) }
+        ? {
+            date: p.dryOn,
+            day: dayName(p.dryOn, today),
+            watering: watering(p, s, p.dryOn),
+            undo: last?.given === p.dryOn ? last.id : null, // for a "dry" tapped by mistake
+          }
         : null,
   }
 }
@@ -150,19 +156,30 @@ const careOf = (p: Plant) => ({
 })
 type Before = ReturnType<typeof careOf> & { given: string }
 
-/** The event that names the answer "Undo" would take back: the latest one, if it was given today. */
-export function undoable(db: Db, plantId: number, today: string): number | null {
+/** The latest answer, by its event, and the day it was given. Null when it can't be undone. */
+function lastAnswer(db: Db, plantId: number): { id: number; given: string } | null {
   const row = db
     .prepare('SELECT id, before FROM events WHERE plant_id = ? AND before IS NOT NULL ORDER BY id DESC LIMIT 1')
     .get(plantId) as { id: number; before: string } | undefined
   // The day it was given, not the event's date: "I watered it on Tuesday" can be said on Thursday.
-  return row && (JSON.parse(row.before) as Before).given === today ? row.id : null
+  return row ? { id: row.id, given: (JSON.parse(row.before) as Before).given } : null
 }
 
-/** Puts the plant back as it was before that answer and deletes its events. Null when that can't be done. */
+/** The event that names the answer "Undo" would take back: the latest one, if it was given today. */
+export function undoable(db: Db, plantId: number, today: string): number | null {
+  const last = lastAnswer(db, plantId)
+  return last?.given === today ? last.id : null
+}
+
+/**
+ * Puts the plant back as it was before that answer and deletes its events. Null when that can't be done:
+ * only today's latest answer can be undone, or a "dry" for as long as the page asks about it.
+ */
 export function undo(db: Db, plantId: number, eventId: number, today: string): Plant | null {
   return db.transaction(() => {
-    if (undoable(db, plantId, today) !== eventId) return null
+    const last = lastAnswer(db, plantId)
+    if (last?.id !== eventId) return null
+    if (last.given !== today && last.given !== getPlant(db, plantId)?.dryOn) return null
     const json = db.prepare('SELECT before FROM events WHERE id = ?').pluck().get(eventId) as string
     const care = JSON.parse(json) as Partial<Before>
     delete care.given // not a column

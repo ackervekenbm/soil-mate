@@ -29,7 +29,7 @@ const hourIn = (tz: string, now: Date) =>
   Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' }).format(now))
 
 function message(db: Db, day: string, origin: string): string | null {
-  const due = duePlants(db, day).filter((plant) => plant.lastWatered !== day)
+  const due = duePlants(db, day)
   const waiting = listPlants(db).filter((plant) => plant.nextCheck === null).length
   if (!due.length && !waiting) return null
   const lines: string[] = []

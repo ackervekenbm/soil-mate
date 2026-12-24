@@ -11,7 +11,7 @@ import { removePhoto } from './photos.ts'
 import { getProfile } from './species.ts'
 
 const HISTORY_SIZE = 50
-export const POT_MIN_CM = 4
+const POT_MIN_CM = 4
 export const POT_MAX_CM = 80
 
 const text = (error: string, max: number) => z.string().trim().min(1, { error }).max(max, { error })

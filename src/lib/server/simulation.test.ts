@@ -64,13 +64,13 @@ function live(profile: Profile, potCm: number, owner: (typeof owners)[number]) {
     if (n) dried += 1 / intervalDays({ ...plant(), learned: 1 }, profile, day)
     const { nextCheck } = plant()
     // Before the owner has looked today, no page may say how to water.
-    if (careView(plant(), profile, day).watering) unasked++
+    if (careView(db, plant(), profile, day).watering) unasked++
     if (nextCheck! > day) continue
     if (owner === 'always late' && daysBetween(nextCheck!, day) < LATE_DAYS) continue
     longest = Math.max(longest, daysBetween(asked, day))
     asked = day
 
-    const { missed } = careView(plant(), profile, day)
+    const { missed } = careView(db, plant(), profile, day)
     // Forgot to tap, but did water then. Every fourth time the question is answered instead.
     if (missed && ++finds % 4) {
       expect(answer(db, id, nextCheck!, 'wateredThen', day, missed.watering, missed.date)).not.toBeNull()
@@ -82,7 +82,7 @@ function live(profile: Profile, potCm: number, owner: (typeof owners)[number]) {
       expect(answer(db, id, nextCheck!, 'stillWet', day)).not.toBeNull()
     } else {
       expect(answer(db, id, nextCheck!, dried < BONE_DRY_FROM ? 'dry' : 'boneDry', day)).not.toBeNull()
-      const { watering } = careView(plant(), profile, day)
+      const { watering } = careView(db, plant(), profile, day)
       dried = 0
       // The forgetful owner taps "Watered" one time in three.
       if (owner !== 'forgets Watered' || ++waterings % 3 === 0) {
