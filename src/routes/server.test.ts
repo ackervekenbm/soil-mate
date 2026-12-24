@@ -52,14 +52,14 @@ it('asks each due plant its question, takes the answers and then names the next 
   const shown = { feed: String(feed), top: String(top), ml: String(ml) }
   const handled = { message: 'Already handled. Nothing was changed.', plantId: fred }
   for (const wrong of [{}, { ...shown, feed: 'yes' }, { ...shown, ml: '9' }, { ...shown, ml: '12.5' }, { ...shown, ml: '999999' }]) {
-    expect(await answer(fred, 'watered', wrong as Record<string, string>)).toEqual(handled)
+    expect(await answer(fred, 'watered', wrong as Record<string, string>)).toMatchObject(handled)
   }
   expect(await answer(fred, 'watered', shown)).toMatchObject({ message: expect.stringMatching(/^Fred: Watered/) })
   const after = await page()
   expect(after.due).toEqual([])
   expect(after.next).toEqual({ name: 'Fred', date: getPlant(getDb(), fred)!.nextCheck })
 
-  expect(await answer(fred, 'watered', shown)).toEqual(handled)
+  expect(await answer(fred, 'watered', shown)).toMatchObject(handled)
 })
 
 it.each([
@@ -80,4 +80,15 @@ it('asks a plant found dry on an earlier day its question, and offers that day',
   const shown = { dryOn: due.missed!.date, feed: String(feed), top: String(top), ml: String(ml) }
   expect(await answer(bo, 'wateredThen', shown)).toMatchObject({ message: expect.stringMatching(/^Bo: Watered on/) })
   expect(getPlant(getDb(), bo)!.lastWatered).toBe(addDays(today, -1))
+})
+
+it('takes an answer back from the form, once', async () => {
+  const cy = add('Cy', 'Testus fern')
+  const before = getPlant(getDb(), cy)
+  const { undo } = (await answer(cy, 'dry')) as { undo: number }
+  const handled = { message: 'Already handled. Nothing was changed.' }
+  expect(await answer(cy, 'undo', { eventId: String(undo) })).toMatchObject({ message: 'Cy: Undone.', undo: null })
+  expect(getPlant(getDb(), cy)).toEqual(before)
+  expect(await answer(cy, 'undo', { eventId: String(undo) })).toMatchObject(handled)
+  expect(await answer(cy, 'undo', { eventId: 'x' })).toMatchObject(handled)
 })

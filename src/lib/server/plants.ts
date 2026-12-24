@@ -122,6 +122,11 @@ export function setPlant(db: Db, id: number, fields: Partial<Plant>): void {
   db.prepare(`UPDATE plants SET ${names.map((name) => `${name} = ?`).join(', ')} WHERE id = ?`).run(...values, id)
 }
 
+/** After this, no earlier answer about the plant can be undone. */
+export function endUndo(db: Db, id: number): void {
+  db.prepare('UPDATE events SET before = NULL WHERE plant_id = ?').run(id)
+}
+
 /** Adds a plant and returns its id. */
 export function addPlant(db: Db, input: PlantInput, today: string): number {
   const { lastInsertRowid } = db
@@ -161,6 +166,7 @@ export function updatePlant(db: Db, id: number, input: PlantInput, today: string
         }
       : { nextCheck: profile && oldProfile ? correctedCheck(before, oldProfile, after, profile, today) : before.nextCheck }
     setPlant(db, id, { ...input, ...relearn, ...restart })
+    endUndo(db, id)
   })()
 }
 

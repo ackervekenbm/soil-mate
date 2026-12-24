@@ -8,9 +8,9 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { fern } from '#lib/care/fern.fixture.ts'
 import { instructions, watering } from '#lib/care/schedule.ts'
 import type { Plant } from '#lib/care/types.ts'
-import { answer, careView, type Answer } from './answer.ts'
+import { answer, careView, undo, undoable, type Answer } from './answer.ts'
 import { openDb, type Db } from './db.ts'
-import { addPlant, duePlants, getPlant, history, parsePlant, toValues } from './plants.ts'
+import { addPlant, duePlants, getPlant, history, parsePlant, toValues, updatePlant } from './plants.ts'
 import { getProfile, saveProfile } from './species.ts'
 
 const TODAY = '2026-12-24' // winter: the test fern is checked every 9 days and not fed
@@ -335,4 +335,74 @@ it('does not carry the winter interval far into April', () => {
   set("nextCheck = '2026-03-30'")
   give('watered', '2026-03-30')
   expect(plant().nextCheck).toBe('2026-04-06')
+})
+
+const TOMORROW = '2026-12-25'
+
+it.each(['dry', 'boneDry', 'stillWet', 'watered'] as const)('takes back %s', (a) => {
+  set("wetStreak = 1, dryStreak = 1, lastWatered = '2026-12-19', lastTopWatered = '2026-12-19'")
+  const before = plant()
+  const { undo: eventId } = give(a)!
+  expect(plant()).not.toEqual(before)
+  expect(undoable(db, id, TODAY)).toBe(eventId)
+  expect(undo(db, id, eventId!, TODAY)).toEqual(before)
+  expect(plant()).toEqual(before)
+  expect(kinds()).toEqual([])
+  expect(undo(db, id, eventId!, TODAY)).toBeNull()
+  expect(undoable(db, id, TODAY)).toBeNull()
+})
+
+it('takes back only the latest answer, and only its events', () => {
+  set(`nextCheck = '${MAY}'`)
+  const first = give('dry', MAY)!.undo!
+  const found = plant()
+  const second = give('watered', MAY)!.undo!
+  expect(undo(db, id, first, MAY)).toBeNull()
+  expect(undo(db, id, second, MAY)).toEqual(found)
+  expect(kinds()).toEqual([['dry', null]])
+  // The one before it is not offered again.
+  expect(undoable(db, id, MAY)).toBeNull()
+})
+
+it('takes back an answer given today about an earlier day, not one given yesterday', () => {
+  give('dry')
+  const found = plant()
+  const { undo: eventId } = watered(TOMORROW)!
+  expect(undoable(db, id, TOMORROW)).toBe(eventId)
+  expect(undo(db, id, eventId!, TOMORROW)).toEqual(found)
+
+  const late = watered(TOMORROW)!.undo!
+  expect(undo(db, id, late, '2026-12-26')).toBeNull()
+  expect(undoable(db, id, '2026-12-26')).toBeNull()
+})
+
+it('keeps a double tap on an old Undo from taking back the answer given after it', () => {
+  const first = give('dry')!.undo!
+  undo(db, id, first, TODAY)
+  give('dry')
+  expect(undo(db, id, first, TODAY)).toBeNull()
+  expect(kinds()).toHaveLength(1)
+})
+
+it('cannot take back another plant', () => {
+  const other = add()
+  const eventId = give('dry')!.undo!
+  expect(undo(db, other, eventId, TODAY)).toBeNull()
+  expect(kinds()).toHaveLength(1)
+})
+
+it('has no undo for later, and later ends the chance to undo', () => {
+  give('dry')
+  expect(give('later')!.undo).toBeNull()
+  expect(undoable(db, id, TODAY)).toBeNull()
+})
+
+it.each([
+  ['the plant', () => updatePlant(db, id, parsePlant(toValues(plant())).data!, TODAY)],
+  ['the profile', () => saveProfile(db, fern, TODAY)],
+])('ends the chance to undo when %s is edited', (_, edit) => {
+  const eventId = give('dry')!.undo!
+  edit()
+  expect(undoable(db, id, TODAY)).toBeNull()
+  expect(undo(db, id, eventId, TODAY)).toBeNull()
 })

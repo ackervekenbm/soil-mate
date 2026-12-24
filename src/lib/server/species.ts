@@ -6,7 +6,7 @@ import { speciesKey } from '../care/research.ts'
 import { correctedCheck } from '../care/schedule.ts'
 import type { Profile } from '../care/types.ts'
 import type { Db } from './db.ts'
-import { listPlants, setPlant } from './plants.ts'
+import { endUndo, listPlants, setPlant } from './plants.ts'
 
 type Row = { name: string; profile: string }
 
@@ -53,6 +53,7 @@ export function saveProfile(db: Db, p: Profile, today: string): void {
             ? correctedCheck(plant, old, plant, p, today)
             : plant.nextCheck
       setPlant(db, plant.id, { nextCheck })
+      endUndo(db, plant.id)
     }
   })()
 }

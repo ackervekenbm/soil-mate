@@ -6,7 +6,7 @@ import { addDays, dayName, daysBetween, niceDate } from '../care/dates.ts'
 import { instructions, intervalDays, nextCheckAfter, warning, waterMl, watering, type Watering } from '../care/schedule.ts'
 import type { Plant, Profile } from '../care/types.ts'
 import type { Db } from './db.ts'
-import { getPlant, POT_MAX_CM, setPlant, type Event } from './plants.ts'
+import { endUndo, getPlant, POT_MAX_CM, setPlant, type Event } from './plants.ts'
 import { getProfile } from './species.ts'
 
 const ANSWERS = ['dry', 'boneDry', 'stillWet', 'later', 'watered', 'wateredThen'] as const
@@ -130,6 +130,42 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): { tex
   }
 }
 
+/** The plant's columns that an answer changes, and so what "Undo" puts back. */
+const careOf = (p: Plant) => ({
+  learned: p.learned,
+  nextCheck: p.nextCheck,
+  dryOn: p.dryOn,
+  boneDry: p.boneDry,
+  lastWatered: p.lastWatered,
+  lastTopWatered: p.lastTopWatered,
+  lastFed: p.lastFed,
+  wetStreak: p.wetStreak,
+  dryStreak: p.dryStreak,
+})
+type Before = ReturnType<typeof careOf> & { given: string }
+
+/** The event that names the answer "Undo" would take back: the latest one, if it was given today. */
+export function undoable(db: Db, plantId: number, today: string): number | null {
+  const row = db
+    .prepare('SELECT id, before FROM events WHERE plant_id = ? AND before IS NOT NULL ORDER BY id DESC LIMIT 1')
+    .get(plantId) as { id: number; before: string } | undefined
+  // The day it was given, not the event's date: "I watered it on Tuesday" can be said on Thursday.
+  return row && (JSON.parse(row.before) as Before).given === today ? row.id : null
+}
+
+/** Puts the plant back as it was before that answer and deletes its events. Null when that can't be done. */
+export function undo(db: Db, plantId: number, eventId: number, today: string): Plant | null {
+  return db.transaction(() => {
+    if (undoable(db, plantId, today) !== eventId) return null
+    const json = db.prepare('SELECT before FROM events WHERE id = ?').pluck().get(eventId) as string
+    const care = JSON.parse(json) as Partial<Before>
+    delete care.given // not a column
+    setPlant(db, plantId, care)
+    db.prepare('DELETE FROM events WHERE plant_id = ? AND id >= ?').run(plantId, eventId)
+    return getPlant(db, plantId)
+  })()
+}
+
 /**
  * One answer about one plant, given on a page that showed `checkDate`. Null when it is out of date
  * (answered twice, or an old page) or the plant is unknown, and then nothing changes.
@@ -142,7 +178,7 @@ export function answer(
   today: string,
   shown?: Shown, // needed for "watered" and "wateredThen"
   dryOn?: string, // the earlier day the page named, for "wateredThen"
-): { plant: Plant; text: string; note?: string } | null {
+): { plant: Plant; text: string; note?: string; undo: number | null } | null {
   return db.transaction(() => {
     const plant = getPlant(db, plantId)
     const profile = plant && getProfile(db, plant.species)
@@ -160,20 +196,38 @@ export function answer(
       given = { a }
     }
 
+    endUndo(db, plantId)
+    const last = db.prepare('SELECT coalesce(max(id), 0) FROM events').pluck().get() as number
     const { text, note } = apply(db, plant, profile, given, today)
+    // "Later" logs nothing, and so can't be undone.
+    const before: Before = { ...careOf(plant), given: today }
+    db.prepare('UPDATE events SET before = ? WHERE id = (SELECT min(id) FROM events WHERE id > ?)').run(
+      JSON.stringify(before),
+      last,
+    )
     const after = getPlant(db, plantId)!
-    return { plant: after, text: [text, warning(after, profile)].filter(Boolean).join('\n'), note }
+    const all = [text, warning(after, profile)].filter(Boolean).join('\n')
+    return { plant: after, text: all, note, undo: undoable(db, plantId, today) }
   })()
 }
 
-/** The `answer` form action of Today and the plant page. */
-export function answerForm(db: Db, form: FormData, today: string): { message: string; plantId: number } {
+/** The `answer` form action of Today and the plant page, Undo included. */
+export function answerForm(
+  db: Db,
+  form: FormData,
+  today: string,
+): { message: string; plantId: number; undo: number | null } {
   const plantId = Number(form.get('plantId'))
+  // Not `fail`: an enhanced form only reloads the page's data after a success.
+  const handled = { message: 'Already handled. Nothing was changed.', plantId, undo: null }
+  if (form.get('answer') === 'undo') {
+    const plant = undo(db, plantId, Number(form.get('eventId')), today)
+    return plant ? { message: `${plant.name}: Undone.`, plantId, undo: null } : handled
+  }
   const a = ANSWERS.find((known) => known === form.get('answer'))
   const shown = shownSchema.safeParse(Object.fromEntries(form)).data
   const result =
     a && answer(db, plantId, String(form.get('checkDate')), a, today, shown, String(form.get('dryOn') ?? ''))
-  // Not `fail`: an enhanced form only reloads the page's data after a success.
-  if (!result) return { message: 'Already handled. Nothing was changed.', plantId }
-  return { message: `${result.plant.name}: ${result.note ?? result.text}`, plantId }
+  if (!result) return handled
+  return { message: `${result.plant.name}: ${result.note ?? result.text}`, plantId, undo: result.undo }
 }

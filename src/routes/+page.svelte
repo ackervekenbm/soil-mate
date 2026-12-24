@@ -23,7 +23,12 @@
 
 <h1>Today</h1>
 
-<Answered message={listed ? undefined : form?.message} result={form} />
+<Answered
+  message={listed ? undefined : form?.message}
+  result={form}
+  plantId={form?.plantId}
+  eventId={listed ? null : form?.undo}
+/>
 
 {#if data.round.done < data.round.total}
   <p class="quiet">Feeding round: {data.round.done} of {data.round.total} done</p>
@@ -36,7 +41,12 @@
         <PlantPhoto id={plant.id} name={plant.name} version={photo} small />
         <h2><a href={resolve('/plants/[id]', { id: String(plant.id) })}>{plant.name}</a> <span>{plant.room}</span></h2>
       </div>
-      <Answered message={form?.plantId === plant.id ? form.message : undefined} result={form} />
+      <Answered
+        message={form?.plantId === plant.id ? form.message : undefined}
+        result={form}
+        plantId={plant.id}
+        eventId={form?.plantId === plant.id ? form.undo : null}
+      />
       {#if wateredToday}
         <p>You watered it today.</p>
       {/if}

@@ -124,3 +124,18 @@ it("puts the answer about a plant still on Today in that plant's card", () => {
   expect(body.indexOf('Fred: Dry.')).toBeGreaterThan(body.indexOf('id="plant-1"'))
   expect(body.split('Fred: Dry.')).toHaveLength(2)
 })
+
+it('offers Undo beside the answer, and on the plant page for as long as it is possible', () => {
+  const form = { message: 'Fred: Dry.', plantId: 1, undo: 7 }
+  const data = { due: [], waiting: 0, plants: 1, next: null, round: { done: 0, total: 0 } }
+  const bodies = [
+    render(Today, { props: { data, form } as never }).body,
+    detail({ undo: 7 }, form),
+    detail({ undo: 7 }),
+  ]
+  for (const body of bodies) {
+    expect(body).toContain('>Undo</button>')
+    expect(body).toMatch(/name="eventId" value="7"/)
+  }
+  expect(detail({ undo: null })).not.toContain('>Undo</button>')
+})

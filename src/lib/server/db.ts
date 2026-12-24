@@ -43,11 +43,12 @@ const SCHEMA = `
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
   CREATE TABLE IF NOT EXISTS events (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, -- never reused: "Undo" names an answer by it
     plant_id INTEGER NOT NULL REFERENCES plants (id) ON DELETE CASCADE,
     date TEXT NOT NULL,
     kind TEXT NOT NULL,
-    ml INTEGER -- only for a watering
+    ml INTEGER, -- only for a watering
+    before TEXT -- on the first event of the answer that can still be undone: the plant before it, as JSON
   );
   -- What the app itself has to remember, such as the day of the last daily message.
   CREATE TABLE IF NOT EXISTS settings (

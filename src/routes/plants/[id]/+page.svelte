@@ -45,7 +45,7 @@
   <div>
     <!-- The anchor of the answer forms: what they answer belongs inside it. -->
     <div id="plant-{plant.id}">
-      <Answered message={form?.message} result={form} />
+      <Answered message={form?.message} result={form} plantId={plant.id} eventId={data.undo} />
       <!-- The answer to "still wet" already ends with the warning. -->
       {#if data.warning && !form?.message?.includes(data.warning)}
         <p class="notice lines">{data.warning}</p>
