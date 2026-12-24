@@ -162,7 +162,38 @@ describe('instructions', () => {
   })
 
   it.each([420, 500])('puts everything in a slow drip of %i ml', (dripMl) => {
-    expect(text({ ...saucer, ...fed, lastTopWatered: null, dripMl })).toBe('Put about 420 ml in the slow drip.')
+    expect(text({ ...fed, dripMl })).toBe('Put about 420 ml in the slow drip.')
+    expect(text({ ...saucer, ...fed, dripMl })).toBe('Put about 420 ml in the slow drip.')
+  })
+
+  it.each([120, 420, 500])('rinses a saucer plant from the top, leaving a %i ml slow drip empty', (dripMl) => {
+    const t = text({ ...saucer, ...fed, lastTopWatered: null, dripMl })
+    expect(t).toContain('About 420 ml of water, poured on the soil')
+    expect(t).toContain('rinses out built-up salts')
+    expect(t).toContain('leave the slow drip empty this time')
+    expect(t).not.toContain('fill the slow drip')
+  })
+
+  it('mentions the slow drip once when a rinse and food are both due', () => {
+    const t = text({ ...saucer, ...due, lastTopWatered: null, dripMl: 120 })
+    expect(t).toContain('rinses out built-up salts')
+    expect(t).toContain("half the label's dose")
+    expect(t.match(/slow drip/g)).toHaveLength(1)
+  })
+
+  it.each([
+    ['top', fed, 120],
+    ['top', fed, 500],
+    ['top', due, 120],
+    ['saucer', fed, 120],
+    ['saucer', fed, 500],
+    ['saucer', due, 120],
+  ] as const)('never mentions the slow drip on a plant that wants to dry out (%s, %o, %i ml)', (method, food, dripMl) => {
+    const over = { method, lastTopWatered: '2026-07-01', ...food }
+    const s = profile({ dripOk: false })
+    const t = instructions(plant({ ...over, dripMl }), s, JULY)
+    expect(t).toBe(instructions(plant(over), s, JULY))
+    expect(t).toContain('About 420 ml')
   })
 
   it('takes the slow drip out of the smaller amount without a drainage hole', () => {

@@ -80,14 +80,18 @@ function saucerSteps(ml: number, feed: boolean): string[] {
 export function instructions(p: Plant, s: Profile, date: string): string {
   const total = waterMl(p)
   const feed = feedDue(p, s, date)
-  const drip = p.dripMl ?? 0
-  // On a feeding day all the water goes in by hand, so the food reaches the soil.
-  const dripShare = feed ? 0 : drip
-  if (dripShare >= total) return `Put about ${total} ml in the slow drip.`
+  const top = useTop(p, date)
+  const drip = s.dripOk ? (p.dripMl ?? 0) : 0
+  // Food and a saucer plant's rinse both need all the water poured in by hand.
+  const byHand = feed || (top && p.method === 'saucer')
+  const dripShare = byHand ? 0 : drip
+  if (drip && dripShare >= total) return `Put about ${total} ml in the slow drip.`
   const ml = total - dripShare
-  const steps = useTop(p, date) ? topSteps(p, ml, feed) : saucerSteps(ml, feed)
+  const steps = top ? topSteps(p, ml, feed) : saucerSteps(ml, feed)
   if (drip) {
-    steps.push(feed ? 'Feeding day, so leave the slow drip empty this time.' : `Then fill the slow drip (${drip} ml).`)
+    if (!byHand) steps.push(`Then fill the slow drip (${drip} ml).`)
+    else if (feed) steps.push('Feeding day, so leave the slow drip empty this time.')
+    else steps.push('For a good rinse, leave the slow drip empty this time.')
   }
   return steps.join('\n')
 }
