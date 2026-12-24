@@ -4,6 +4,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import Database from 'better-sqlite3'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { openDb } from '#lib/server/db.ts'
 
@@ -25,12 +26,25 @@ it('creates the data folder, and keeps its data when opened again', () => {
   second.close()
 })
 
-it('never lowers the version a newer build has set', () => {
+it('refuses a database from a newer version, and leaves it as it is', () => {
   const first = openDb(dir)
   first.pragma('user_version = 7')
   first.close()
 
-  const second = openDb(dir)
-  expect(second.pragma('user_version', { simple: true })).toBe(7)
-  second.close()
+  expect(() => openDb(dir)).toThrow(/newer version of Soil Mate.*restore a backup/)
+  const raw = new Database(join(dir, 'soil-mate.db'))
+  expect(raw.pragma('user_version', { simple: true })).toBe(7)
+  raw.close()
+})
+
+it('never gives a new plant the id of a deleted one', () => {
+  const db = openDb(dir)
+  const insert = db.prepare(
+    `INSERT INTO plants (name, species, room, potCm, material, drainage, light, method)
+     VALUES ('Fred', 'Testus fern', 'Hall', 15, 'plastic', 1, 'medium', 'top')`,
+  )
+  const id = insert.run().lastInsertRowid
+  db.prepare('DELETE FROM plants WHERE id = ?').run(id)
+  expect(insert.run().lastInsertRowid).toBeGreaterThan(Number(id))
+  db.close()
 })

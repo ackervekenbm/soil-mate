@@ -8,6 +8,9 @@ import { env } from './env.ts'
 
 export type Db = Database.Database
 
+// Raise it with every change to SCHEMA once there is a release, so that an older build refuses the database.
+const SCHEMA_VERSION = 1
+
 // Every table is created here, with CREATE TABLE IF NOT EXISTS.
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS species (
@@ -16,7 +19,7 @@ const SCHEMA = `
   );
   -- Columns are named as in the Plant interface.
   CREATE TABLE IF NOT EXISTS plants (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, -- never reused: an old page must not act on another plant
     name TEXT NOT NULL,
     species TEXT NOT NULL,
     room TEXT NOT NULL,
@@ -56,12 +59,18 @@ const SCHEMA = `
 export function openDb(dataDir: string): Db {
   mkdirSync(dataDir, { recursive: true })
   const db = new Database(join(dataDir, 'soil-mate.db'))
+  const version = db.pragma('user_version', { simple: true }) as number
+  if (version > SCHEMA_VERSION) {
+    db.close()
+    throw new Error(
+      `The database in ${dataDir} is from a newer version of Soil Mate. Run that version again, or restore a backup made before the upgrade.`,
+    )
+  }
   db.pragma('journal_mode = WAL')
   db.pragma('synchronous = FULL') // the default here (NORMAL) can lose the last saves in a power cut
   db.pragma('foreign_keys = ON')
   db.exec(SCHEMA)
-  // Baseline for future migrations; never lowers the version a newer build has set.
-  if (db.pragma('user_version', { simple: true }) === 0) db.pragma('user_version = 1')
+  db.pragma(`user_version = ${SCHEMA_VERSION}`)
   return db
 }
 

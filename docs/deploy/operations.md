@@ -77,6 +77,8 @@ docker cp soil-mate:/app/data ./soil-mate-backup
 docker start soil-mate
 ```
 
+Here too, use a folder name that does not exist yet.
+
 To restore, run this from the folder with your `.env`. `docker volume rm`
 **deletes the current data**:
 
@@ -100,6 +102,10 @@ Per route: [docker-image.md](docker-image.md#updating),
 either way.
 
 ## Rollback
+
+**Make a [backup](#backups) before you upgrade.** A newer version can change the
+database, and an older one then refuses to start. To go back, pin the older
+image and restore that backup.
 
 To pin a version instead of tracking `:latest`, use a commit tag,
 `ghcr.io/ackervekenbm/soil-mate:<sha7>`: every image published from `main` is
