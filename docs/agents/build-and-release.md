@@ -30,7 +30,7 @@ npm run seed -- <dir> # made-up plants into an empty data folder
 npm run icons        # regenerate the icons in static/ from scripts/gen-icons.mjs
 ```
 
-The About page shows which build is running, from three variables read by
+The Settings page shows which build is running, from three variables read by
 `npm run build:app`: `COMMIT_SHA`, `BUILD_TIME` (the commit time, strict
 ISO 8601) and `GITHUB_REPOSITORY`. An image build passes them as build arguments.
 

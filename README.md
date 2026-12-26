@@ -85,6 +85,9 @@ recognition and Telegram can wait. Updating is
 
 ## Features in detail
 
+The gear at the top opens **Settings**: it shows whether plant recognition and the
+daily message are set up.
+
 <details>
 <summary><strong>Adding a plant</strong></summary>
 

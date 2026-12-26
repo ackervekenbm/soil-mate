@@ -31,6 +31,12 @@
     <a href={resolve('/plants')} aria-current={current('/plants')}>Plants</a>
     <a href={resolve('/research')} aria-current={current('/research', '/species')}>Research</a>
   </nav>
+  <a class="gear" href={resolve('/settings')} aria-label="Settings" aria-current={current('/settings')}>
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke-width="3.6" stroke-dasharray="3.7 3.37" />
+      <circle cx="12" cy="12" r="5.6" stroke-width="4" />
+    </svg>
+  </a>
 </header>
 
 <main>
@@ -45,19 +51,22 @@
   {@render children()}
 </main>
 
-<footer><a href={resolve('/about')}>About Soil Mate</a></footer>
-
 <style>
   header,
-  main,
-  footer {
+  main {
     max-width: 68rem;
     margin: 0 auto;
     padding: 0.75rem max(1rem, env(safe-area-inset-right)) 0.75rem max(1rem, env(safe-area-inset-left));
   }
   header {
-    padding-top: calc(0.75rem + env(safe-area-inset-top));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: calc(0.75rem + var(--top));
     padding-bottom: 0;
+  }
+  main {
+    padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom) + 1.5rem);
   }
   .brand {
     display: inline-flex;
@@ -68,15 +77,20 @@
     font: 700 1.1rem var(--rounded);
     text-decoration: none;
   }
-  footer {
-    padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom) + 1rem);
-    text-align: center;
-  }
-  footer a {
-    display: inline-block;
-    padding: 0.7rem;
+  .gear {
+    display: grid;
+    place-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;
     color: var(--quiet);
-    font-size: 0.95rem;
+  }
+  .gear[aria-current] {
+    color: var(--link);
+  }
+  .gear svg {
+    fill: none;
+    stroke: currentColor;
   }
 
   nav {
@@ -135,19 +149,15 @@
   }
 
   @media (min-width: 48rem) {
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
     nav {
       --sprout: var(--leaf);
+      margin-left: auto;
     }
     nav a {
       min-width: 7rem;
       color: inherit;
     }
-    footer {
+    main {
       padding-bottom: 1.5rem;
     }
   }

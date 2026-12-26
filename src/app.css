@@ -35,6 +35,7 @@
   --shadow: #2b211826;
   --wobble: 1.1rem 0.6rem 1.3rem 0.7rem / 0.7rem 1.3rem 0.6rem 1.1rem;
   --bar: 4.25rem;
+  --top: env(safe-area-inset-top, 0px);
   --rounded: Grandstander, ui-rounded, system-ui, sans-serif;
 }
 
@@ -60,6 +61,14 @@
   }
 }
 
+/* On the home screen, iOS 26 blurs a band below the status bar (the system does it, not CSS).
+   With the header's own 0.75rem this keeps its text 32 px clear. */
+@media (display-mode: standalone) {
+  :root {
+    --top: calc(1.25rem + env(safe-area-inset-top, 0px));
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -69,8 +78,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* Keeps a focused field or an anchor clear of the bottom bar. */
-  scroll-padding: 1rem 0 calc(var(--bar) + env(safe-area-inset-bottom) + 1rem);
+  /* Keeps a focused field or an anchor clear of the status bar and the bottom bar. */
+  scroll-padding: calc(1rem + var(--top)) 0 calc(var(--bar) + env(safe-area-inset-bottom) + 1rem);
 }
 
 body {

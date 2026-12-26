@@ -29,7 +29,7 @@ curl http://localhost:8186/healthz     # ok
 with the image name the compose file uses makes `docker compose up` run your
 build instead of pulling. Don't run `docker compose pull` afterwards: it would
 replace your build with the published one. The build arguments are optional;
-they fill in the **About** page.
+they fill in the build on the **Settings** page.
 
 Everything else (the `soil-mate-data` volume, the health check, the `node`
 user) is as in [docker-image.md](docker-image.md#run-it-with-compose).

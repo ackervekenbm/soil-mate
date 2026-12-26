@@ -74,7 +74,7 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   button), `alone` (a link outside a sentence), `question`, `quiet`, `head` (a title with a button) and `narrow`; the rest is in component styles.
   Phone first: text contrast at least 4.5, targets at least 44 px, motion only
   under `prefers-reduced-motion: no-preference`, nothing behind the bottom bar
-  (`--bar`). Titles, buttons and amounts are in Grandstander, shipped in
+  (`--bar`) or the status bar (`--top`, with room for the band iOS 26 blurs in the home screen app). Titles, buttons and amounts are in Grandstander, shipped in
   `src/lib/fonts/`; reading text is in the device's own font. No external fonts, scripts or CSS library, no service worker.
 - Show dates with `whenDay` from `#lib/care/dates.ts` (`dayName` after "on").
 - Settings are environment variables, read with `env()` from
@@ -83,8 +83,9 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   Pl@ntNet key; without it photos are only stored), `TELEGRAM_BOT_TOKEN` and
   `TELEGRAM_CHAT_ID` (without both there is no daily message), `REMINDER_HOUR`
   (0 to 23, default 9).
-- **About page:** `define` in `vite.config.ts` puts `COMMIT_SHA`, `BUILD_TIME` and
-  `GITHUB_REPOSITORY` into the build; without them it says "development build".
+- **Settings page:** shows which optional settings are there, never their values, and
+  the build: `define` in `vite.config.ts` puts `COMMIT_SHA`, `BUILD_TIME` and
+  `GITHUB_REPOSITORY` in; without them it says "development build".
 - A new setting goes in `docker-compose.yml`, `.env.example`, the OMV guide and
   `docs/deploy/operations.md` too.
 - There is no login, so `handle` in `src/hooks.server.ts` answers only to

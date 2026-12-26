@@ -39,7 +39,7 @@ never the request (it holds your token). A failed message is tried again after
 
 | Symptom | Fix |
 |---|---|
-| No message, and the log says `No daily Telegram message: set …` | Set both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, then `docker compose up -d` |
+| No message, and **Settings** says **Not set up** | Set both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, then `docker compose up -d` |
 | `Could not reach Telegram` | Check the server's internet connection and DNS. The app tries again after 10 minutes |
 | `Telegram answered 401`, or `404` | The token is wrong or not complete. Copy it from BotFather again |
 | `Telegram answered 400` or `403` | The chat id is wrong, or you have not pressed **Start** in your bot (or blocked it) |
