@@ -144,16 +144,23 @@ the restriction has to let your server through.
 1. In Telegram, open [@BotFather](https://t.me/BotFather), send `/newbot` and follow the questions. It gives you a **token**. Treat it like a password.
 2. Put it in `.env` as `TELEGRAM_BOT_TOKEN=...`, without quotes.
 3. Open your new bot in Telegram, press **Start** and send it any message.
-4. Ask Telegram for your **chat id**, from the folder with your `.env`:
+4. Ask Telegram for your **chat id**. In a terminal on any computer (bash or zsh), run:
 
    ```bash
-   sed -n 's|^TELEGRAM_BOT_TOKEN=\(.*\)|url = "https://api.telegram.org/bot\1/getUpdates"|p' .env | curl -sS -K -
+   printf 'Token: '; read -rs T; echo; curl -sS -K - <<< "url = \"https://api.telegram.org/bot$T/getUpdates?timeout=50\"" | grep -oE '"chat":\{"id":-?[0-9]+|"description":"[^"]*"|"result":\[\]'; unset T
    ```
 
-   Look for `"chat":{"id":` and copy the number after it. The command reads the
-   token from the file, so it stays out of your shell history. Don't paste the
-   token into a browser's address bar, and don't use a "what is my id" bot. An
-   empty `"result":[]` means: send your bot another message and try again.
+   Paste the whole token, with the number and the colon at its start; nothing
+   shows while you paste. Then send your bot a **new** message: the command waits
+   up to 50 seconds for it. Copy the number after `"chat":{"id":`, with the minus
+   sign if there is one (a group).
+
+   - `"result":[]`: no message reached this bot. Run it again and send another.
+     Still nothing? The token may belong to another bot: copy it again from BotFather.
+   - `Unauthorized` or `Not Found`: the token is wrong or incomplete.
+
+   Typed this way, the token stays out of your shell history. Don't paste it into
+   a browser's address bar, and don't use a "what is my id" bot.
 5. Put the number in `.env` as `TELEGRAM_CHAT_ID=...` and run `docker compose up -d`.
 
 The message comes at `REMINDER_HOUR` (9 by default), only on days when a plant
