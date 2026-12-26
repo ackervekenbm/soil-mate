@@ -55,10 +55,9 @@ documentation; it has not been tried on a real OpenMediaVault.
 Verify: **Services → Compose → Services** shows the container running (and
 healthy after half a minute), and `http://<server-ip>:8186/healthz` shows `ok`.
 
-For the Telegram chat id, follow
-[the README](../../README.md#features-in-detail) on any computer with a
-terminal: put the `TELEGRAM_BOT_TOKEN=` line in a file named `.env`, run the
-command there, and delete the file.
+For the daily Telegram message, follow
+[the README](../../README.md#features-in-detail), but put both values in the
+**Environment** box, then **Save** and **Up**.
 
 ## What the file does
 

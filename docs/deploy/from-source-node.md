@@ -84,9 +84,9 @@ sudo systemctl enable --now soil-mate
 Check: `curl http://127.0.0.1:8186/healthz` → `ok`, then open the address in
 `ORIGIN`. After changing the settings, `sudo systemctl restart soil-mate`.
 
-For the Telegram chat id, use the command in
-[the README](../../README.md#features-in-detail) with
-`sudo sed` and `/etc/soil-mate.env` in place of `sed` and `.env`.
+For the daily Telegram message, follow
+[the README](../../README.md#features-in-detail), but put both values in
+`/etc/soil-mate.env`.
 
 The app listens on every interface (`HOST=0.0.0.0`). Behind a
 [reverse proxy](https.md) on the same machine, add `Environment=HOST=127.0.0.1`
