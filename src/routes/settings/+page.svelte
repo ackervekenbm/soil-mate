@@ -89,7 +89,7 @@
     <dt>Source</dt>
     <dd>{@render link(github, data.build.repo)}</dd>
     <dt>Feedback</dt>
-    <dd>{@render link(`${github}/issues`, 'Report an issue')}</dd>
+    <dd>{@render link(`${github}/issues/new?template=bug.yml&version=${data.build.sha}`, 'Report an issue')}</dd>
     <dt>Licence</dt>
     <dd>{@render link(`${github}/blob/main/LICENSE`, 'AGPL-3.0-or-later')}</dd>
   </dl>
