@@ -70,9 +70,9 @@ it('leaves out a build time it cannot read', () => {
   expect(buildInfo('abcdef1234567890', 'yesterday', 'someone/soil-mate').time).toBe('')
 })
 
-it('links to the source, the issues and the licence', () => {
+it('links to the source, the bug form with the build filled in, and the licence', () => {
   const body = withBuild('dev', '')
-  for (const path of ['', '/issues', '/blob/main/LICENSE']) {
+  for (const path of ['', '/issues/new?template=bug.yml&amp;version=dev', '/blob/main/LICENSE']) {
     expect(body).toContain(`href="https://github.com/someone/soil-mate${path}"`)
   }
 })
