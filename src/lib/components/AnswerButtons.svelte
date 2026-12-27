@@ -3,8 +3,8 @@
 
 <script lang="ts">
   import { tick } from 'svelte'
-  import { enhance } from '$app/forms'
   import type { Watering } from '#lib/care/schedule.ts'
+  import SaveForm from '#lib/components/SaveForm.svelte'
   import type { Answer } from '#lib/server/answer.ts'
 
   interface Props {
@@ -34,7 +34,7 @@
 </script>
 
 <!-- The anchor keeps the plant in view without JavaScript. -->
-<form method="POST" action="?/answer#plant-{plant.id}" {@attach enhance(() => async ({ update }) => update().then(keepFocus))}>
+<SaveForm action="?/answer#plant-{plant.id}" saved={keepFocus}>
   <input type="hidden" name="plantId" value={plant.id} />
   <input type="hidden" name="checkDate" value={plant.nextCheck} />
   {#if watering && answers.some((a) => a === 'watered' || a === 'wateredThen')}
@@ -50,7 +50,7 @@
       <button class={answer} name="answer" value={answer}>{LABELS[answer]}</button>
     {/each}
   </div>
-</form>
+</SaveForm>
 
 <style>
   div {
@@ -76,7 +76,7 @@
   .later {
     background: var(--later);
   }
-  form:has(.wateredThen) {
+  div:has(.wateredThen) {
     margin-bottom: 1.5rem;
   }
   .watered,

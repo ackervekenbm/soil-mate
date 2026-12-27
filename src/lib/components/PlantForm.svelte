@@ -2,9 +2,9 @@
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-  import { enhance } from '$app/forms'
   import Identify from '#lib/components/Identify.svelte'
   import PhotoInput from '#lib/components/PhotoInput.svelte'
+  import SaveForm from '#lib/components/SaveForm.svelte'
   import { focusOn } from '#lib/focusOn.ts'
   import type { Suggestion } from '#lib/server/plantnet.ts'
   import type { PlantValues } from '#lib/server/plants.ts'
@@ -21,10 +21,10 @@
 
   let adding = $derived(canIdentify !== undefined)
   let photos = $state.raw<File[]>([])
-  let form: HTMLFormElement
+  let form = $state<HTMLFormElement>()
 
   function pick({ species, commonName }: Suggestion) {
-    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement
+    const field = (name: string) => form!.elements.namedItem(name) as HTMLInputElement
     field('species').value = species
     if (!field('name').value.trim()) field('name').value = (commonName ?? species).slice(0, 60)
   }
@@ -41,7 +41,7 @@
   </div>
 {/if}
 
-<form method="POST" enctype="multipart/form-data" bind:this={form} {@attach enhance()}>
+<SaveForm enctype="multipart/form-data" bind:element={form}>
   <PhotoInput
     label={adding ? 'Photos, 1 to 3: a close-up of a leaf or flower works best' : 'New photo, if you like'}
     many={adding}
@@ -119,7 +119,7 @@
     </p>
   </fieldset>
   <p><button class="main">{button}</button></p>
-</form>
+</SaveForm>
 
 <style>
   fieldset:has([name='drip']:not(:checked)) .holds {
