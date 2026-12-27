@@ -31,6 +31,10 @@ const SHOTS = [
   ['plants-phone-dark', '/plants', PHONE, 'dark'],
   ['research-phone', '/research', PHONE, 'light'],
   ['today-desktop', '/', DESKTOP, 'light'],
+  ['style-greenhouse', '/', PHONE, 'light', 'greenhouse'],
+  ['style-greenhouse-dark', '/plants', PHONE, 'dark', 'greenhouse'],
+  ['style-terracotta', '/', PHONE, 'light', 'terracotta'],
+  ['style-terracotta-dark', '/plants', PHONE, 'dark', 'terracotta'],
 ]
 
 const data = await mkdtemp(join(tmpdir(), 'soil-mate-demo-'))
@@ -46,8 +50,9 @@ try {
   }
   await mkdir(OUT, { recursive: true })
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
-  for (const [name, path, device, colorScheme] of SHOTS) {
+  for (const [name, path, device, colorScheme, style = 'potting-shed'] of SHOTS) {
     const page = await browser.newPage({ ...device, colorScheme, reducedMotion: 'reduce' })
+    await page.context().addCookies([{ name: 'style', value: style, url: APP }])
     page.on('pageerror', (error) => console.error('page error:', error.message))
     await page.goto(APP + path, { waitUntil: 'networkidle' })
     // Viewport only, top of the page: the pages scroll on below the fold.

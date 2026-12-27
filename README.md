@@ -51,6 +51,15 @@ It runs in one small container on a Raspberry Pi or any other box at home.
   </tr>
 </table>
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/style-greenhouse.png" width="205" alt="The Today page on a phone in the Greenhouse style"><br><sub>Greenhouse</sub></td>
+    <td align="center"><img src="docs/screenshots/style-greenhouse-dark.png" width="205" alt="The list of plants on a phone in the Greenhouse style in dark mode"><br><sub>Greenhouse, dark</sub></td>
+    <td align="center"><img src="docs/screenshots/style-terracotta.png" width="205" alt="The Today page on a phone in the Terracotta style"><br><sub>Terracotta</sub></td>
+    <td align="center"><img src="docs/screenshots/style-terracotta-dark.png" width="205" alt="The list of plants on a phone in the Terracotta style in dark mode"><br><sub>Terracotta, dark</sub></td>
+  </tr>
+</table>
+
 <p align="center">
   <img src="docs/screenshots/today-desktop.png" width="900" alt="The Today page on a desktop: cards for the plants to check today, one showing how to water">
 </p>
