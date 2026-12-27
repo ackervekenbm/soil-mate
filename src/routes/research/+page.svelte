@@ -5,6 +5,7 @@
   import { onMount } from 'svelte'
   import { resolve } from '$app/paths'
   import { MONTHS } from '#lib/care/dates.ts'
+  import { focusOn } from '#lib/focusOn.ts'
   import { speciesPath } from '#lib/speciesPath.ts'
   import type { PageProps } from './$types'
 
@@ -39,7 +40,7 @@
   {/if}
 
   {#if form?.errors?.length}
-    <ul class="notice alert" role="alert">
+    <ul class="notice alert" role="alert" tabindex="-1" {@attach focusOn(form.errors)}>
       {#each form.errors as error, i (i)}
         <li>
           {#if error.species}<strong>{error.species}</strong>:{/if}
@@ -138,7 +139,10 @@
     </ul>
   {/snippet}
 
-  {#if !data.wanted.length}
+  {#if !data.plants}
+    <p>Here you look up what your plants need. Add a plant first.</p>
+    <p><a class="button main" href={resolve('/plants/new')}>Add your first plant</a></p>
+  {:else if !data.wanted.length}
     <p>Every species has a profile, so every plant has a schedule.</p>
     <p><a class="button main" href={resolve('/')}>See what needs a look today</a></p>
   {:else if form?.preview?.length}
@@ -159,7 +163,7 @@
   h2:not(:first-of-type) {
     margin-top: 2rem;
   }
-  li .alone {
+  li .alone:has(+ .quiet) {
     padding-bottom: 0;
   }
   li .quiet {

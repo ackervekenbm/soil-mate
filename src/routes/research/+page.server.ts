@@ -6,12 +6,14 @@ import { z } from 'zod'
 import { parseAnswer, problems, profileSchema, researchPrompt, speciesKey } from '#lib/care/research.ts'
 import { getDb } from '#lib/server/db.ts'
 import { localToday } from '#lib/server/env.ts'
+import { listPlants } from '#lib/server/plants.ts'
 import { saveProfile, wantedSpecies } from '#lib/server/species.ts'
 import type { Actions, PageServerLoad } from './$types'
 
 export const load: PageServerLoad = () => {
-  const wanted = wantedSpecies(getDb())
-  return { wanted, prompt: wanted.length ? researchPrompt(wanted) : '' }
+  const db = getDb()
+  const wanted = wantedSpecies(db)
+  return { plants: listPlants(db).length, wanted, prompt: wanted.length ? researchPrompt(wanted) : '' }
 }
 
 /** A hidden JSON field, or null when it is not JSON. */

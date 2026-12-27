@@ -4,6 +4,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { MONTHS } from '#lib/care/dates.ts'
+  import { focusOn } from '#lib/focusOn.ts'
   import type { PageProps } from './$types'
 
   let { data, form }: PageProps = $props()
@@ -33,7 +34,7 @@
   {/if}
 
   {#if form?.errors}
-    <div class="notice alert">
+    <div class="notice alert" tabindex="-1" {@attach focusOn(form.errors)}>
       <p role="alert">{data.species} was not saved. Change this and save again:</p>
       <ul>
         {#each form.errors as message (message)}
