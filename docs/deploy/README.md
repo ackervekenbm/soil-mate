@@ -59,4 +59,4 @@ Raspberry Pi with a 64-bit OS is fine.
 Images are built from `main` and published to
 `ghcr.io/ackervekenbm/soil-mate` as `:latest` and `:<sha7>`.
 [operations.md](operations.md#rollback) has how to pin or roll back.
-**About Soil Mate**, at the bottom of every page, shows which commit is running.
+**Settings** (the gear at the top) shows which commit is running.

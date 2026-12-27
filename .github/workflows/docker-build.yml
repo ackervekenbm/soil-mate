@@ -208,7 +208,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Resolve build metadata
-        # The commit time from the checkout (strict ISO-8601), for the About
+        # The commit time from the checkout (strict ISO-8601), for the Settings
         # page; head_commit only exists on push events.
         run: echo "BUILD_TIME=$(git log -1 --format=%cI)" >> "$GITHUB_ENV"
 

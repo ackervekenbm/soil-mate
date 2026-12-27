@@ -3,7 +3,7 @@
 
 import { timeZone } from './env.ts'
 
-/** Which build is running, for the About page. */
+/** Which build is running, for the Settings page. */
 export function buildInfo(sha: string, time: string, repo: string) {
   const built = new Date(time)
   const format = { dateStyle: 'long', timeStyle: 'short', timeZone: timeZone() } as const

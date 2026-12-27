@@ -23,8 +23,7 @@ without quotes.
 
 ## Which build is running?
 
-**About Soil Mate**, at the bottom of every page, shows the commit and build
-time. A build without them (bare Node, or an image built without the build
+**Settings** (the gear at the top) shows the commit and build time. A build without them (bare Node, or an image built without the build
 arguments) says "development build".
 
 ## What lives where
