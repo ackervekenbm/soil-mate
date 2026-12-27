@@ -1,6 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { handle } from './hooks.server.ts'
 
@@ -44,4 +45,15 @@ it.each(['localhost', 'evil.example'])('lets no other site put a page in a frame
   const event = { request } as Parameters<typeof handle>[0]['event']
   const response = await handle({ event, resolve: async () => new Response('ok') })
   expect(response.headers.get('x-frame-options')).toBe('DENY')
+})
+
+it('puts the chosen style in the page itself', async () => {
+  const request = new Request('http://localhost/', { headers: { host: 'localhost' } })
+  const event = { request, cookies: { get: () => 'greenhouse' } } as unknown as Parameters<typeof handle>[0]['event']
+  const html = readFileSync('./src/app.html', 'utf8')
+  const response = await handle({ event, resolve: async (_, options) => new Response(await options!.transformPageChunk!({ html, done: true })) })
+  const page = await response.text()
+  expect(page).toContain('data-style="greenhouse"')
+  for (const ground of ['#dff0ee', '#0b1a1a']) expect(page).toContain(`content="${ground}"`)
+  expect(page).not.toMatch(/%(style|ground)/)
 })

@@ -4,6 +4,7 @@
 <script lang="ts">
   import { afterNavigate } from '$app/navigation'
   import { resolve } from '$app/paths'
+  import StylePicker from '#lib/components/StylePicker.svelte'
   import type { PageProps } from './$types'
 
   let { data }: PageProps = $props()
@@ -39,6 +40,8 @@
   <p><a class="alone" href={resolve('/')} onclick={back}>Back</a></p>
   <h1>Settings</h1>
 
+  <StylePicker chosen={data.style} />
+
   <section class="card">
     <div class="head">
       <h2>Recognising plants</h2>
@@ -68,7 +71,7 @@
   </section>
 
   <p class="quiet">
-    You change these on your server, not here.
+    You change recognition and messages on your server, not here.
     {@render link(`${github}#features-in-detail`, 'How to set them up')}
   </p>
 
