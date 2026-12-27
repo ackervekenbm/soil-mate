@@ -2,7 +2,8 @@
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-  import { afterNavigate } from '$app/navigation'
+  import { onMount } from 'svelte'
+  import { afterNavigate, refreshAll } from '$app/navigation'
   import { asset, resolve } from '$app/paths'
   import { page } from '$app/state'
   import { onOrigin } from '#lib/address.ts'
@@ -17,9 +18,30 @@
     elsewhere = onOrigin(data.origin, location)
   })
 
+  // A home screen app or a tab can stay open for days.
+  let shown = new Date().toDateString()
+  afterNavigate(() => {
+    shown = new Date().toDateString()
+  })
+  async function newDay() {
+    const now = new Date().toDateString()
+    // Only pages that show today: a refresh would undo what is typed in a form.
+    if (document.hidden || now === shown || !page.data.today) return
+    // A refresh that fails would show the error page, so not before the server answers.
+    if (!(await fetch(resolve('/healthz')).catch(() => null))?.ok) return
+    shown = now
+    await refreshAll()
+  }
+  onMount(() => {
+    const timer = setInterval(newDay, 60_000)
+    return () => clearInterval(timer)
+  })
+
   const current = (...starts: string[]) =>
     starts.some((start) => page.route.id === start || page.route.id?.startsWith(`${start}/`)) ? 'page' : undefined
 </script>
+
+<svelte:document onvisibilitychange={newDay} />
 
 <header>
   <a class="brand" href={resolve('/')}>

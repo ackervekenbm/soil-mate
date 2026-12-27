@@ -37,6 +37,8 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
 - Dates are local `YYYY-MM-DD` strings in `TZ`: routes get today's from
   `localToday()` in `#lib/server/env.ts` (`timeZone()` has the
   default); add days with `addDays` from `#lib/care/dates.ts`.
+  The root layout refreshes a page that is still open when the date changes, if its
+  data has `today`: never put that in a page with a form to type in.
 - **Species profiles:** pasted, approved and hand-typed ones all pass
   `profileSchema` in `#lib/care/research.ts`. Pasted text is untrusted: keep its
   size limits, render it as text only and link only `https://`. Species names are
