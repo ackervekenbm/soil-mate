@@ -25,7 +25,7 @@ afterAll(() => {
 })
 
 const today = localToday()
-const page = async () => (await load({} as Parameters<typeof load>[0]))!
+const page = async () => (await load({ cookies: { get: () => undefined } } as unknown as Parameters<typeof load>[0]))!
 const add = (name: string, species: string) =>
   addPlant(getDb(), parsePlant({ ...toValues(null), name, species, room: 'Hall', potCm: '15' }).data!, today)
 

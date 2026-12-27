@@ -77,7 +77,7 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   (`--bar`) or the status bar (`--top`, with room for the band iOS 26 blurs in the home screen app). Titles, buttons and amounts are in Grandstander, shipped in
   `src/lib/fonts/`; reading text is in the device's own font. No external fonts, scripts or CSS library, no service worker.
 - **Styles:** each style from Settings is a `:root[data-style='…']` block in `src/app.css` with `light-dark()`
-  colours, listed in `#lib/styles.ts`; Potting shed is the plain `:root`. The choice is a cookie per browser, which
+  colours, listed in `#lib/styles.ts`; Potting shed is the plain `:root`. `StylePicker` is in Settings, and on Today while there are no plants. The choice is a cookie per browser, which
   `src/hooks.server.ts` writes into the page. `src/lib/styles.test.ts` checks the contrast: a new colour that
   carries text goes in there. Never let the main colour look like `--danger`, also for colour-blind people.
 - Show dates with `whenDay` from `#lib/care/dates.ts` (`dayName` after "on").

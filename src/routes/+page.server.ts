@@ -8,9 +8,10 @@ import { localToday } from '#lib/server/env.ts'
 import { photoVersion } from '#lib/server/photos.ts'
 import { duePlants, feedingRound, listPlants } from '#lib/server/plants.ts'
 import { getProfile } from '#lib/server/species.ts'
+import { styleOf } from '#lib/styles.ts'
 import type { Actions, PageServerLoad } from './$types'
 
-export const load: PageServerLoad = () => {
+export const load: PageServerLoad = ({ cookies }) => {
   const db = getDb()
   const today = localToday()
   const due = duePlants(db, today).map((plant) => {
@@ -28,6 +29,7 @@ export const load: PageServerLoad = () => {
     ? undefined
     : plants.filter((p) => p.nextCheck !== null).sort((a, b) => a.nextCheck!.localeCompare(b.nextCheck!))[0]
   return {
+    style: styleOf(cookies.get('style')).id,
     today,
     due,
     waiting: plants.filter((p) => p.nextCheck === null).length,
