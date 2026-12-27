@@ -3,9 +3,11 @@
 
 <script lang="ts">
   import { enhance } from '$app/forms'
+  import { resolve } from '$app/paths'
   import { showStyle, STYLES, styleOf } from '#lib/styles.ts'
 
-  let { chosen }: { chosen: string } = $props()
+  // `welcome`: on the first screen of an empty app, so a new user finds the styles.
+  let { chosen, welcome = false }: { chosen: string; welcome?: boolean } = $props()
 
   let message = $state('')
 </script>
@@ -13,7 +15,7 @@
 <form
   class="card"
   method="POST"
-  action="?/style"
+  action="{resolve('/settings')}?/style"
   {@attach enhance(({ formElement, formData }) => ({ result }) => {
     message = result.type === 'success' ? '' : 'Not saved. Check your connection and try again.'
     // Saves can overtake each other when you go through the list quickly: the last one must be what you see.
@@ -21,7 +23,7 @@
   })}
 >
   <fieldset>
-    <legend><h2>Style</h2></legend>
+    <legend><h2>{welcome ? 'Pick a style' : 'Style'}</h2></legend>
     {#each STYLES as style (style.id)}
       <label>
         <input
@@ -46,7 +48,9 @@
       </label>
     {/each}
   </fieldset>
-  <p class="hint">Only on this device. Light or dark follows your device.</p>
+  <p class="hint">
+    {welcome ? 'You can change it later in Settings.' : 'Only on this device. Light or dark follows your device.'}
+  </p>
   <noscript><button>Save</button></noscript>
   <div role="status" class={message && 'notice alert'}>
     {#if message}

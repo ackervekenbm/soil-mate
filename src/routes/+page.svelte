@@ -8,6 +8,7 @@
   import Missed from '#lib/components/Missed.svelte'
   import PlantPhoto from '#lib/components/PlantPhoto.svelte'
   import Steps from '#lib/components/Steps.svelte'
+  import StylePicker from '#lib/components/StylePicker.svelte'
   import { whenDay } from '#lib/care/dates.ts'
   import type { PageProps } from './$types'
 
@@ -85,6 +86,7 @@
     </p>
     <p><a class="button main" href={resolve('/plants/new')}>Add your first plant</a></p>
   </div>
+  <div class="styles"><StylePicker chosen={data.style} welcome /></div>
 {:else if data.next}
   <div class="calm">
     <img src={asset('favicon.svg')} alt="" width="200" height="200" />
@@ -132,6 +134,10 @@
     max-width: 30rem;
     margin: 2rem auto;
     text-align: center;
+  }
+  .styles {
+    max-width: 30rem;
+    margin: 0 auto;
   }
   .calm img {
     max-width: 60%;

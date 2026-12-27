@@ -135,3 +135,8 @@ it('offers Undo beside the answer, and on the plant page for as long as it is po
   }
   expect(detail({ undo: null })).not.toContain('>Undo</button>')
 })
+
+it('lets a new user pick a style, until there is a plant', () => {
+  expect(today({ plants: 0, style: 'greenhouse' })).toMatch(/Pick a style[^]*value="greenhouse" checked/)
+  expect(today({ plants: 1, style: 'greenhouse' })).not.toContain('Pick a style')
+})
