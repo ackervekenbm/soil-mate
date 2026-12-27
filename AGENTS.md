@@ -76,6 +76,10 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   under `prefers-reduced-motion: no-preference`, nothing behind the bottom bar
   (`--bar`) or the status bar (`--top`, with room for the band iOS 26 blurs in the home screen app). Titles, buttons and amounts are in Grandstander, shipped in
   `src/lib/fonts/`; reading text is in the device's own font. No external fonts, scripts or CSS library, no service worker.
+- **Styles:** each style from Settings is a `:root[data-style='…']` block in `src/app.css` with `light-dark()`
+  colours, listed in `#lib/styles.ts`; Potting shed is the plain `:root`. The choice is a cookie per browser, which
+  `src/hooks.server.ts` writes into the page. `src/lib/styles.test.ts` checks the contrast: a new colour that
+  carries text goes in there. Never let the main colour look like `--danger`, also for colour-blind people.
 - Show dates with `whenDay` from `#lib/care/dates.ts` (`dayName` after "on").
 - Settings are environment variables, read with `env()` from
   `#lib/server/env.ts`: `DATA_DIR` (default `./data`), `TZ` (default
@@ -83,7 +87,7 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   Pl@ntNet key; without it photos are only stored), `TELEGRAM_BOT_TOKEN` and
   `TELEGRAM_CHAT_ID` (without both there is no daily message), `REMINDER_HOUR`
   (0 to 23, default 9).
-- **Settings page:** shows which optional settings are there, never their values, and
+- **Settings page:** has the style picker, shows which optional settings are there, never their values, and
   the build: `define` in `vite.config.ts` puts `COMMIT_SHA`, `BUILD_TIME` and
   `GITHUB_REPOSITORY` in; without them it says "development build".
 - A new setting goes in `docker-compose.yml`, `.env.example`, the OMV guide and

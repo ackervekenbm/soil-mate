@@ -57,7 +57,7 @@
     padding: 0.15rem;
   }
   .leaf {
-    fill: var(--leaf);
+    fill: var(--plant);
   }
   .pot {
     fill: var(--bone-dry);

@@ -21,6 +21,7 @@
   --line: #2b2118;
   --link: #2a6530;
   --leaf: #2f7036;
+  --plant: #2f7036;
   --on-leaf: #ffffff;
   --sun: #ffd35c;
   --on-sun: #2b2118;
@@ -49,9 +50,10 @@
     --line: #8d7c66;
     --link: #a9d68c;
     --leaf: #a4d285;
+    --plant: #a4d285;
     --on-leaf: #16210f;
-    --dry: #6b4a1d;
-    --bone-dry: #7d3a20;
+    --dry: #7d5c10;
+    --bone-dry: #73301c;
     --wet: #1d4f6b;
     --later: #433a2f;
     --alert: #5c2618;
@@ -59,6 +61,44 @@
     --soil: #0e0a07;
     --shadow: #00000059;
   }
+}
+
+/* The other styles from Settings (lib/styles.ts): light, then dark. What they leave out stays as it is above. */
+:root[data-style='greenhouse'] {
+  --wobble: 1.25rem;
+  --ground: light-dark(#dff0ee, #0b1a1a);
+  --card: light-dark(#fbfffe, #142a2a);
+  --ink: light-dark(#10302f, #e3f4f2);
+  --quiet: light-dark(#3f5f5d, #a5c3c0);
+  --line: light-dark(#2f6f6b, #4f8783);
+  --link: light-dark(#0b6460, #7fdcd4);
+  --leaf: light-dark(#0f6e69, #7fdcd4);
+  --on-leaf: light-dark(#ffffff, #062523);
+  --sun: #ffe27a;
+  --on-sun: #10302f;
+  --later: light-dark(#dbe8e6, #234040);
+  --soil: light-dark(#0d3f3d, #061111);
+  --on-soil: light-dark(#e2f5f3, #dff3f1);
+  --shadow: light-dark(#10302f22, #00000059);
+}
+:root[data-style='terracotta'] {
+  --wobble: .45rem;
+  --ground: light-dark(#f7e3d6, #1c100b);
+  --card: light-dark(#fffaf6, #2e1b14);
+  --ink: light-dark(#3a1c12, #fbe9df);
+  --quiet: light-dark(#6d4a3d, #d0b0a1);
+  --line: light-dark(#a1553a, #9d6650);
+  --link: light-dark(#97401f, #f2a888);
+  --leaf: light-dark(#a8472a, #f2a888);
+  --on-leaf: light-dark(#ffffff, #35130a);
+  --sun: #f6c667;
+  --on-sun: #3a1c12;
+  --later: light-dark(#efe0d7, #472e25);
+  --alert: light-dark(#f9bfc4, #5c2618);
+  --danger: light-dark(#98005a, #ff94b4);
+  --soil: light-dark(#5a2817, #110805);
+  --on-soil: light-dark(#fdeade, #fbe3d6);
+  --shadow: light-dark(#3a1c1226, #00000059);
 }
 
 /* On the home screen, iOS 26 blurs a band below the status bar (the system does it, not CSS).
@@ -268,6 +308,7 @@ button:active {
 }
 button:disabled {
   border-style: dashed;
+  background: var(--card);
   color: var(--quiet);
   cursor: not-allowed;
 }

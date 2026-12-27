@@ -4,7 +4,7 @@
 import { render } from 'svelte/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { buildInfo } from '#lib/server/build.ts'
-import { load } from './+page.server.ts'
+import { actions, load } from './+page.server.ts'
 import Settings from './+page.svelte'
 
 beforeEach(() => {
@@ -18,8 +18,11 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const jar = new Map<string, string>()
+const cookies = { get: (name: string) => jar.get(name), set: (name: string, value: string) => jar.set(name, value) }
+
 const settings = (build = {}) => {
-  const data = { ...(load({} as never) as object), ...build }
+  const data = { ...(load({ cookies } as never) as object), ...build }
   return render(Settings, { props: { data } as never }).body
 }
 const withBuild = (sha: string, time: string) => settings({ build: buildInfo(sha, time, 'someone/soil-mate') })
@@ -38,7 +41,7 @@ it('shows what is set up, without the values', () => {
   const body = settings()
   expect(body.match(/>Set up</g)).toHaveLength(2)
   expect(body).toContain('at 8:00')
-  expect(body + JSON.stringify(load({} as never))).not.toMatch(/secret|987654/)
+  expect(body + JSON.stringify(load({ cookies } as never))).not.toMatch(/secret|987654/)
 })
 
 it('does not call a half filled in Telegram set up', () => {
@@ -72,4 +75,19 @@ it('links to the source, the issues and the licence', () => {
   for (const path of ['', '/issues', '/blob/main/LICENSE']) {
     expect(body).toContain(`href="https://github.com/someone/soil-mate${path}"`)
   }
+})
+
+it('keeps the chosen style in a cookie, and the standard one for a name it does not know', async () => {
+  const choose = (style: string) => {
+    const body = new FormData()
+    body.set('style', style)
+    const url = new URL('http://localhost/settings')
+    return actions.style({ request: new Request(url, { method: 'POST', body }), cookies, url } as never)
+  }
+  const checked = () => /value="([a-z-]+)" checked/.exec(settings())?.[1]
+  expect(checked()).toBe('potting-shed')
+  await choose('greenhouse')
+  expect(checked()).toBe('greenhouse')
+  await choose('"><script>')
+  expect(jar.get('style')).toBe('potting-shed')
 })

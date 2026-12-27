@@ -39,6 +39,7 @@ It runs in one small container on a Raspberry Pi or any other box at home.
 - 📚 **Care facts with sources.** Ask any AI chat with web search, paste the answer back, and approve it after checking the sources. Soil Mate itself never calls an AI.
 - 📨 **One message a day.** A Telegram bot of your own says which plants need a look (optional).
 - 🩺 **Something looks wrong?** Yellow leaves, drooping, brown tips or a mushy stem: a likely cause and one next step.
+- 🎨 **Three styles.** Potting shed, Greenhouse or Terracotta, each in light and dark.
 - 🍓 **Runs on a Raspberry Pi.** One small container for `amd64` and `arm64`.
 
 <table>
@@ -85,7 +86,7 @@ recognition and Telegram can wait. Updating is
 
 ## Features in detail
 
-The gear at the top opens **Settings**: it shows whether plant recognition and the
+The gear at the top opens **Settings**: choose a style there, for that device only. It also shows whether plant recognition and the
 daily message are set up.
 
 <details>
