@@ -16,8 +16,9 @@
     button: string
     savedDripMl?: string // the plant's slow drip as stored
     canIdentify?: boolean // given on the add form only
+    sendKey?: string // the same when the add form is sent again
   }
-  let { values, errors, species, button, savedDripMl = '', canIdentify }: Props = $props()
+  let { values, errors, species, button, savedDripMl = '', canIdentify, sendKey }: Props = $props()
 
   let adding = $derived(canIdentify !== undefined)
   let photos = $state.raw<File[]>([])
@@ -42,6 +43,9 @@
 {/if}
 
 <SaveForm enctype="multipart/form-data" bind:element={form}>
+  {#if sendKey}
+    <input type="hidden" name="key" value={sendKey} />
+  {/if}
   <PhotoInput
     label={adding ? 'Photos, 1 to 3: a close-up of a leaf or flower works best' : 'New photo, if you like'}
     many={adding}

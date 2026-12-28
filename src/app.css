@@ -232,6 +232,7 @@ dl > dd:last-child {
 }
 .card > :last-child,
 .card form:last-child > :last-child,
+.notice form:last-child > :last-child,
 .notice > :last-child {
   margin-bottom: 0;
 }
@@ -258,8 +259,8 @@ ul.notice {
 .notice :focus-visible {
   outline-color: currentColor;
 }
-/* The outline lies outside the button, on the notice. */
-.notice button:focus-visible {
+/* These outlines lie outside, on the notice around them. */
+.notice :is(button, .notice):focus-visible {
   outline-color: var(--on-sun);
 }
 /* The soil check, read at arm's length */

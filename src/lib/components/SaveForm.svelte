@@ -30,5 +30,6 @@
 <style>
   .notice {
     margin-top: 1rem;
+    font-size: 1.0625rem; /* not the size of a hint */
   }
 </style>

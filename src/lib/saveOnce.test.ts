@@ -31,9 +31,15 @@ it('sends a second tap only after the first is answered', async () => {
   expect(tap()).toBeTypeOf('function')
 })
 
+const UNSURE = 'This may not be saved. Check your connection and try again in a moment.'
+
 it.each([
-  [{ type: 'error', error: { message: 'Internal Error' } }, 'Not saved. Check your connection and try again.'],
-  [{ type: 'error', status: 404, error: { message: 'There is no such plant.' } }, 'Not saved. There is no such plant.'],
+  // No connection: SvelteKit makes this one itself. The server may have saved it, and only its answer got lost.
+  [{ type: 'error', error: { status: 500, message: 'Internal Error' } }, UNSURE],
+  [{ type: 'error', status: 500, error: { status: 500, message: 'Internal Error' } }, UNSURE],
+  [{ type: 'error', status: 404, error: { status: 404, message: 'There is no such plant.' } }, 'Not saved. There is no such plant.'],
+  // Refused before the action ran, by the ORIGIN check or a proxy: only the error has the status.
+  [{ type: 'error', error: { status: 403, message: 'Cross-site POST form submissions are forbidden' } }, 'Not saved. Cross-site POST form submissions are forbidden'],
 ])('keeps the page after a failed save and says why', async (result, problem) => {
   const { tap, report, saved, cancel } = setup()
   const update = vi.fn()

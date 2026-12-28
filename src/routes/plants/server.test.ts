@@ -92,3 +92,16 @@ it('adds, shows, edits, answers and deletes a plant', async () => {
   expect(await redirect(() => detail.delete(event({}, id)))).toBe('/plants')
   await expect(view(id)).rejects.toSatisfy((e) => isHttpError(e, 404))
 })
+
+it('adds a plant once when the answer got lost and the form is sent again', async () => {
+  const send = (more: Record<string, string>) =>
+    redirect(() => add.default(event({ ...fields, name: 'Twin', ...more })))
+  const first = await send({ key: 'form-1' })
+  expect(await send({ key: 'form-1' })).toBe(first)
+  // The browser's Back button can bring the same form back, for the next plant.
+  expect(await send({ key: 'form-1', name: 'Other twin' })).not.toBe(first)
+  expect(await send({ key: 'form-2' })).not.toBe(first)
+  // Deleted since: then it is a new plant.
+  getDb().prepare('DELETE FROM plants WHERE id = ?').run(Number(first.split('/').at(-1)))
+  expect(await send({ key: 'form-1' })).not.toBe(first)
+})

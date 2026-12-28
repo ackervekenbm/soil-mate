@@ -16,9 +16,13 @@ export function saveOnce(report: (problem: string) => void, saved?: () => void):
     return async ({ result, update }) => {
       try {
         if (result.type === 'error') {
-          // Only an answer from the server has a status.
-          const reason = result.status ? result.error.message : 'Check your connection and try again.'
-          report(`Not saved. ${reason}`)
+          // No connection is a 500 here too, and then the server may have saved it all the same.
+          const { status, message } = result.error
+          report(
+            status < 500 && message
+              ? `Not saved. ${message}`
+              : 'This may not be saved. Check your connection and try again in a moment.',
+          )
         } else {
           await update()
           saved?.()

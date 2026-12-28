@@ -65,7 +65,9 @@ npm run build && npm test   # typecheck, lint, app build, then vitest
   status number and Telegram's `description`.
 - Forms work without JavaScript (identification is the exception);
   `SaveForm.svelte` puts `enhance` on top: a second tap is ignored while the
-  first is saved, and a failed save keeps the page and what was typed. Only a
+  first is saved, and a failed save keeps the page and what was typed. Its answer
+  can get lost after the server saved, so sending a form again must be safe
+  (`checkDate` for answers, `key` for a new plant). Only a
   success reloads the page's data, so a stale answer is not a `fail`.
 - After a form with `enhance` is answered or refused, `focusOn` from
   `#lib/focusOn.ts` puts the focus on the message. `role="status"` wrappers are
