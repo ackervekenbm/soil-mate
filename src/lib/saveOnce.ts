@@ -19,10 +19,13 @@ export function saveOnce(
   return ({ cancel }) => {
     if (busy) return cancel()
     busy = true
+    const from = location.pathname
     report('')
     const timer = setTimeout(() => slow?.(true), SLOW_MS)
     return async ({ result, update }) => {
       try {
+        // The user tapped a link meanwhile: `update` would come back here and drop what is typed there.
+        if (location.pathname !== from) return
         if (result.type === 'error') {
           // No connection is a 500 here too, and then the server may have saved it all the same.
           const { status, message } = result.error

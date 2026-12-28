@@ -18,6 +18,11 @@
   onMount(() => {
     canCopy = !!navigator.clipboard
   })
+  // A saved profile changes the request: what was copied is the old one.
+  $effect(() => {
+    void data.prompt
+    copied = false
+  })
 
   async function copy() {
     await navigator.clipboard.writeText(data.prompt)

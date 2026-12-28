@@ -1,11 +1,20 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { saveOnce } from './saveOnce.ts'
 
 type Input = Parameters<ReturnType<typeof saveOnce>>[0]
 type Done = (opts: { result: object; update: () => Promise<void> }) => Promise<void>
+
+const page = { pathname: '/plants/1' }
+beforeEach(() => {
+  page.pathname = '/plants/1'
+  vi.stubGlobal('location', page)
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 function setup() {
   const report = vi.fn()
@@ -76,4 +85,15 @@ it('keeps the fields after a save, as a reset would bring back the values from b
   const update = vi.fn()
   await tap()!({ result: { type: 'success' }, update })
   expect(update).toHaveBeenCalledWith({ reset: false })
+})
+
+it('leaves the user where they went during a slow save, and can save again', async () => {
+  const { tap, saved } = setup()
+  const update = vi.fn()
+  const done = tap()!
+  page.pathname = '/plants/2'
+  await done({ result: { type: 'success' }, update })
+  expect(update).not.toHaveBeenCalled()
+  expect(saved).not.toHaveBeenCalled()
+  expect(tap()).toBeTypeOf('function')
 })
