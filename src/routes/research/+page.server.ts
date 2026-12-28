@@ -46,14 +46,17 @@ export const actions = {
     const preview = (others.data ?? []).filter((p) => stillWaiting(p.species))
     const errors = shownErrors.safeParse(fromJson(form.get('errors'))).data ?? []
     const text = String(form.get('text') ?? '')
-    const refuse = (species: string, message: string) =>
-      fail(400, { preview, errors: [...errors, { species, message }], text })
 
     if (!profile.success) {
-      return refuse('', `This profile could not be read: ${problems(profile.error).join(' ')} Paste the answer again.`)
+      const message = `This profile could not be read: ${problems(profile.error).join(' ')} Paste the answer again.`
+      return fail(400, { preview, errors: [...errors, { species: '', message }], text })
     }
     const { species } = profile.data
-    if (!stillWaiting(species)) return refuse(species, 'Already saved, or no plant needs it any more. Nothing was changed.')
+    if (!stillWaiting(species)) {
+      // Not `fail`: the page's list of species is old too, and only a success reloads it.
+      const message = 'Already saved, or no plant needs it any more. Nothing was changed.'
+      return { preview, errors: [...errors, { species, message }], text }
+    }
     saveProfile(db, profile.data, localToday())
     const rest = preview.filter((p) => speciesKey(p.species) !== speciesKey(species))
     return { preview: rest, errors, text, saved: species }

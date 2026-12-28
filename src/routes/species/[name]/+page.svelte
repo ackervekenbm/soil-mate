@@ -4,6 +4,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { MONTHS } from '#lib/care/dates.ts'
+  import SaveForm from '#lib/components/SaveForm.svelte'
   import { focusOn } from '#lib/focusOn.ts'
   import type { PageProps } from './$types'
 
@@ -70,7 +71,7 @@
     </p>
   {/snippet}
 
-  <form method="POST">
+  <SaveForm>
     <p><label>Common name <input name="commonName" value={values.commonName} /></label></p>
     <p>
       <label>
@@ -92,7 +93,8 @@
 
     <fieldset>
       <legend>Sources: at least two pages that say this, with addresses starting https://</legend>
-      {#each rows as source, i (i)}
+      <!-- Keyed by row, not number: the server closes gaps, and a field that was and is '' would keep its text. -->
+      {#each rows as source, i (source)}
         <p class="source">
           <label>Title {i + 1} <input name="sourceTitle" value={source.title} /></label>
           <label>Address {i + 1} <input name="sourceUrl" type="url" size="50" value={source.url} /></label>
@@ -105,7 +107,7 @@
     </fieldset>
 
     <p><button class="main">Save</button></p>
-  </form>
+  </SaveForm>
 </div>
 
 <style>

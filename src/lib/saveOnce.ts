@@ -16,13 +16,18 @@ export function saveOnce(
   slow?: (on: boolean) => void,
 ): SubmitFunction {
   let busy = false
-  return ({ cancel }) => {
+  return ({ cancel, formElement }) => {
     if (busy) return cancel()
     busy = true
+    const from = location.pathname
     report('')
     const timer = setTimeout(() => slow?.(true), SLOW_MS)
     return async ({ result, update }) => {
       try {
+        // The user tapped a link meanwhile: `update` would come back here and drop what is typed there.
+        if (location.pathname !== from) return
+        // Or left and came back, to a new form at the same address.
+        if (result.type === 'redirect' && !formElement.isConnected) return
         if (result.type === 'error') {
           // No connection is a 500 here too, and then the server may have saved it all the same.
           const { status, message } = result.error
@@ -32,7 +37,8 @@ export function saveOnce(
               : 'This may not have been saved. Check your connection and try again.',
           )
         } else {
-          await update()
+          // A reset would bring back the values the page opened with, not the saved ones.
+          await update({ reset: false })
           saved?.()
         }
       } finally {

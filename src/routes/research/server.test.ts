@@ -52,8 +52,9 @@ it('saves a valid profile and keeps the rest of the screen', async () => {
 
 it('changes nothing when the same profile is approved again', async () => {
   const result = await approve(JSON.stringify({ ...fern, summerDays: 8 }))
-  expect(result).toMatchObject({ status: 400, data: { preview: [palm], text: 'the pasted reply' } })
-  expect(result.data).toMatchObject({ errors: [...errors, { species: 'Testus fern' }] })
+  // Not a `fail`, so that the page also reloads the species still waiting.
+  expect(result).toMatchObject({ preview: [palm], text: 'the pasted reply', errors: [...errors, { species: 'Testus fern' }] })
+  expect(result).not.toHaveProperty('status')
   expect(getProfile(getDb(), 'Testus fern')?.summerDays).toBe(5)
 })
 
