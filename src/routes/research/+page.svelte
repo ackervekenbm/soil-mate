@@ -55,7 +55,7 @@
   {/if}
 
   {#if form?.preview?.length}
-    <h2>Check before you approve</h2>
+    <h2 tabindex="-1" {@attach focusOn(!form.saved && !form.errors.length && form.preview)}>Check before you approve</h2>
     <p>Open the sources. Approve a profile only if they say the same.</p>
     {#each form.preview as p (p.species)}
       <section class="card">

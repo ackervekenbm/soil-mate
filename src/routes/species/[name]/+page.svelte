@@ -93,7 +93,8 @@
 
     <fieldset>
       <legend>Sources: at least two pages that say this, with addresses starting https://</legend>
-      {#each rows as source, i (i)}
+      <!-- Keyed by row, not number: the server closes gaps, and a field that was and is '' would keep its text. -->
+      {#each rows as source, i (source)}
         <p class="source">
           <label>Title {i + 1} <input name="sourceTitle" value={source.title} /></label>
           <label>Address {i + 1} <input name="sourceUrl" type="url" size="50" value={source.url} /></label>
