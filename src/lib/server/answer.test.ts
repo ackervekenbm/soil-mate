@@ -118,6 +118,12 @@ it('learns nothing from soil still wet at a check planned before the species was
   expect(plant()).toMatchObject({ learned: 1.15, wetStreak: 1 })
 })
 
+it('keeps the bone dry count when still wet only shows a watering that was not tapped', () => {
+  set("lastWatered = '2026-12-14', dryOn = '2026-12-23', dryStreak = 1")
+  give('stillWet')
+  expect(plant()).toMatchObject({ dryStreak: 1, wetStreak: 0, learned: 1 })
+})
+
 it('waits at least two days after still wet', () => {
   set('potCm = 4')
   give('stillWet')

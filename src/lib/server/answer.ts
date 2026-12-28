@@ -122,7 +122,7 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): strin
       update({
         dryOn: null,
         nextCheck,
-        ...(p.lastWatered !== null && { dryStreak: 0 }),
+        ...(p.lastWatered !== null && !forgotten && { dryStreak: 0 }),
         ...(teaches && { learned, wetStreak: p.wetStreak + 1 }),
       })
       log(db, p.id, today, given.a)
