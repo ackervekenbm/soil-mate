@@ -101,6 +101,21 @@ it('checks later after still wet', () => {
   expect(kinds()).toEqual([['stillWet', null]])
 })
 
+it('learns nothing from soil still wet at a check planned before the species was corrected', () => {
+  saveProfile(db, { ...fern, species: 'Testus palm', winterDays: 30 }, TODAY)
+  set("lastWatered = '2026-12-22', nextCheck = '2026-12-31'")
+  const values = { ...toValues(plant()), species: 'Testus palm' }
+  updatePlant(db, id, parsePlant(values).data!, TODAY)
+  expect(plant().nextCheck).toBe(TODAY)
+  give('stillWet')
+  expect(plant()).toMatchObject({ learned: 1, wetStreak: 0, nextCheck: '2027-01-01' })
+  give('stillWet', '2027-01-01')
+  expect(plant()).toMatchObject({ learned: 1, wetStreak: 0, nextCheck: '2027-01-09' })
+  // A real lesson again once most of the 30 days have passed.
+  give('stillWet', '2027-01-16')
+  expect(plant()).toMatchObject({ learned: 1.15, wetStreak: 1 })
+})
+
 it('waits at least two days after still wet', () => {
   set('potCm = 4')
   give('stillWet')
@@ -108,10 +123,10 @@ it('waits at least two days after still wet', () => {
 })
 
 it.each([
-  ['stillWet', 1.9, 2],
-  ['boneDry', 0.55, 0.5],
-] as const)('keeps what %s teaches within 0.5 and 2', (a, from, to) => {
-  set(`learned = ${from}, lastWatered = '2026-12-19'`)
+  ['stillWet', 1.9, 2, '2026-12-07'],
+  ['boneDry', 0.55, 0.5, '2026-12-19'],
+] as const)('keeps what %s teaches within 0.5 and 2', (a, from, to, lastWatered) => {
+  set(`learned = ${from}, lastWatered = '${lastWatered}'`)
   give(a)
   expect(plant().learned).toBe(to)
 })

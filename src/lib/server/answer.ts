@@ -18,7 +18,8 @@ const BONE_DRY_FACTOR = 0.85
 const STILL_WET_FACTOR = 1.15
 const RECHECK_SHARE = 0.25
 const RECHECK_MIN_DAYS = 2
-// A soil check is late when it is more than this past the day it was asked for.
+// A soil check is late when it is more than this past the day it was asked for, and early when it is this
+// much before one interval has passed.
 const LATE_SHARE = 0.25
 const LATE_MIN_DAYS = 2
 const ML_MIN = 10
@@ -66,6 +67,17 @@ function late(p: Plant, s: Profile, today: string): boolean {
   return over >= LATE_MIN_DAYS && over > planned * LATE_SHARE
 }
 
+/** Whether the soil is looked at so soon after the last watering that finding it wet says nothing. */
+function early(p: Plant, s: Profile, today: string): boolean {
+  if (p.lastWatered === null) return false
+  const days = intervalDays(p, s, today)
+  // A check planned with the faster season's interval comes early by itself.
+  if (intervalDays(p, s, p.lastWatered) < days) return true
+  // So does one planned before the plant or its profile was corrected.
+  const under = days - daysBetween(p.lastWatered, today)
+  return under >= LATE_MIN_DAYS && under > days * LATE_SHARE
+}
+
 type Given =
   | { a: Exclude<Answer, 'watered' | 'wateredThen'> }
   | { a: 'watered' | 'wateredThen'; shown: Shown }
@@ -100,9 +112,7 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): strin
     case 'stillWet': {
       // Wet soil that was found dry days ago has been watered since, without "Watered" being tapped.
       const forgotten = p.dryOn !== null && p.dryOn < today ? p.dryOn : null
-      // A check planned with the faster season's interval comes early by itself.
-      const early = p.lastWatered !== null && intervalDays(p, s, p.lastWatered) < intervalDays(p, s, today)
-      const teaches = p.lastWatered !== null && !forgotten && !early
+      const teaches = p.lastWatered !== null && !forgotten && !early(p, s, today)
       const learned = teaches ? learn(p, STILL_WET_FACTOR) : p.learned
       const days = intervalDays({ ...p, learned }, s, today)
       const recheck = addDays(today, Math.max(RECHECK_MIN_DAYS, Math.round(days * RECHECK_SHARE)))
