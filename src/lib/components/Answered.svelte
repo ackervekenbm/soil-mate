@@ -2,7 +2,7 @@
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-  import { enhance } from '$app/forms'
+  import SaveForm from '#lib/components/SaveForm.svelte'
   import { focusOn } from '#lib/focusOn.ts'
 
   interface Props {
@@ -19,11 +19,11 @@
     <div class={message ? 'notice' : 'quiet'} tabindex="-1" {@attach focusOn(message && result)}>
       <p class="lines">{message ?? 'Tapped the wrong answer today?'}</p>
       {#if eventId}
-        <form method="POST" action="?/answer#plant-{plantId}" {@attach enhance()}>
+        <SaveForm action="?/answer#plant-{plantId}">
           <input type="hidden" name="plantId" value={plantId} />
           <input type="hidden" name="eventId" value={eventId} />
           <button name="answer" value="undo">Undo</button>
-        </form>
+        </SaveForm>
       {/if}
     </div>
   {/if}

@@ -104,6 +104,17 @@ it('stores the first photo, serves it, replaces it and drops it with the plant',
   await expect(served(id)).rejects.toSatisfy((e) => isHttpError(e, 404))
 })
 
+it('stores a photo that was added to the form before it was sent again', async () => {
+  const send = (photos: File[]) => redirect(() => add.default(event(form(photos, { key: 'form-1' }))))
+  const first = await send([])
+  expect(await send([jpeg(7)])).toBe(first)
+  const id = first.split('/').pop()!
+  expect(file(id)).toEqual(await bytes(jpeg(7)))
+  await send([jpeg(8)]) // never over a photo that is there
+  expect(file(id)).toEqual(await bytes(jpeg(7)))
+  await redirect(() => detail.delete(event([], id)))
+})
+
 it.each([
   ['not a JPEG', text()],
   ['over 3 MB', jpeg(0, 3 * 1024 * 1024 + 1)],
