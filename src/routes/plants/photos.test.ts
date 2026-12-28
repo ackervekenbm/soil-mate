@@ -110,6 +110,8 @@ it('stores a photo that was added to the form before it was sent again', async (
   expect(await send([jpeg(7)])).toBe(first)
   const id = first.split('/').pop()!
   expect(file(id)).toEqual(await bytes(jpeg(7)))
+  await send([jpeg(8)]) // never over a photo that is there
+  expect(file(id)).toEqual(await bytes(jpeg(7)))
   await redirect(() => detail.delete(event([], id)))
 })
 

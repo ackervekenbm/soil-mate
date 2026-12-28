@@ -16,7 +16,7 @@ Part of the [deployment guides](README.md). Where to find the logs:
 
 | Symptom | Fix |
 |---|---|
-| "Not saved. Payload Too Large", or a plain page saying `413 Payload Too Large` | With JavaScript off, a photo over 10 MB is refused like this. Turn JavaScript on (the browser then shrinks photos) or pick a smaller one. With every photo: `BODY_SIZE_LIMIT=10M` is missing, or your proxy allows too little ([https.md](https.md#rules-for-any-proxy)) |
+| "Not saved. Payload Too Large", "Not saved. The server answered 413.", or a plain page saying `413 Payload Too Large` | With JavaScript off, a photo over 10 MB is refused like this. Turn JavaScript on (the browser then shrinks photos) or pick a smaller one. With every photo: `BODY_SIZE_LIMIT=10M` is missing, or your proxy allows too little ([https.md](https.md#rules-for-any-proxy)) |
 | "The photo is too large: at most 3 MB." | The same, for a photo between 3 and 10 MB with JavaScript off |
 
 ## Recognising plants

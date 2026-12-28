@@ -33,11 +33,29 @@ it('sends a second tap only after the first is answered', async () => {
 
 const UNSURE = 'This may not have been saved. Check your connection and try again.'
 
+it('says when a save takes long, and when it is over', async () => {
+  vi.useFakeTimers()
+  try {
+    const slow = vi.fn()
+    const done = saveOnce(vi.fn(), undefined, slow)({ cancel: vi.fn() } as unknown as Input) as unknown as Done
+    vi.advanceTimersByTime(900)
+    expect(slow).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(200)
+    expect(slow.mock.calls).toEqual([[true]])
+    await done({ result: { type: 'success' }, update: async () => {} })
+    expect(slow.mock.calls).toEqual([[true], [false]])
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it.each([
   // No connection: SvelteKit makes this one itself. The server may have saved it, and only its answer got lost.
   [{ type: 'error', error: { status: 500, message: 'Internal Error' } }, UNSURE],
   [{ type: 'error', status: 500, error: { status: 500, message: 'Internal Error' } }, UNSURE],
   [{ type: 'error', status: 404, error: { status: 404, message: 'There is no such plant.' } }, 'Not saved. There is no such plant.'],
+  // A proxy over HTTP/2 gives no text.
+  [{ type: 'error', error: { status: 413, message: '' } }, 'Not saved. The server answered 413.'],
   // Refused before the action ran, by the ORIGIN check or a proxy: only the error has the status.
   [{ type: 'error', error: { status: 403, message: 'Cross-site POST form submissions are forbidden' } }, 'Not saved. Cross-site POST form submissions are forbidden'],
 ])('keeps the page after a failed save and says why', async (result, problem) => {

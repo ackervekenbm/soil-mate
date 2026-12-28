@@ -20,6 +20,6 @@
     species={data.species}
     button="Add the plant"
     canIdentify={data.canIdentify}
-    sendKey={data.key}
+    sendKey={form?.key || data.key}
   />
 </div>

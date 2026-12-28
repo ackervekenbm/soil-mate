@@ -12,7 +12,8 @@ import type { Actions, PageServerLoad } from './$types'
 
 // The forms that added a plant, with what was in them, and its id: when the answer got lost and the form is
 // sent again, that must not add a second one.
-// shortcut: in memory, so a restart between the two can still give a second plant; store it if that ever happens.
+// shortcut: a restart in between, or a field corrected before sending again, still adds a second plant; store the
+// keys, or have the user look in Plants first, if that ever matters.
 const added = new Map<string, number>()
 
 export const load: PageServerLoad = () => ({
@@ -26,24 +27,28 @@ export const actions = {
   default: async ({ request }) => {
     const form = await request.formData()
     const values = readValues(form)
+    const key = String(form.get('key') ?? '').slice(0, 36)
     const result = parsePlant(values)
     const { photo, error } = await chosenPhoto(form)
     if (!result.success || error) {
       const errors = [...(result.success ? [] : problems(result.error)), ...(error ? [error] : [])]
-      return fail(400, { values, errors })
+      return fail(400, { values, errors, key })
     }
     const db = getDb()
-    const sent = form.has('key') ? `${form.get('key')} ${JSON.stringify(result.data)}` : null
-    const before = sent !== null && added.get(sent)
-    if (before && getPlant(db, before)) {
-      if (photo && !(await trySavePhoto(db, before, photo))) return fail(500, { values, errors: [PHOTO_NOT_SAVED] })
-      redirect(303, resolve('/plants/[id]', { id: String(before) }))
+    const sent = `${key} ${JSON.stringify(result.data)}`
+    const before = key && added.get(sent)
+    const plant = before && getPlant(db, before)
+    if (plant) {
+      if (photo && !plant.hasPhoto && !(await trySavePhoto(db, plant.id, photo))) {
+        return fail(500, { values, errors: [PHOTO_NOT_SAVED], key })
+      }
+      redirect(303, resolve('/plants/[id]', { id: String(plant.id) }))
     }
     const id = addPlant(db, result.data, localToday())
-    if (sent !== null) added.set(sent, id)
+    if (key) added.set(sent, id)
     if (photo && !(await trySavePhoto(db, id, photo))) {
       deletePlant(db, id)
-      return fail(500, { values, errors: [PHOTO_NOT_SAVED] })
+      return fail(500, { values, errors: [PHOTO_NOT_SAVED], key })
     }
     redirect(303, resolve('/plants/[id]', { id: String(id) }))
   },
