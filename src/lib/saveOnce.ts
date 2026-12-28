@@ -32,7 +32,8 @@ export function saveOnce(
               : 'This may not have been saved. Check your connection and try again.',
           )
         } else {
-          await update()
+          // A reset would bring back the values the page opened with, not the saved ones.
+          await update({ reset: false })
           saved?.()
         }
       } finally {

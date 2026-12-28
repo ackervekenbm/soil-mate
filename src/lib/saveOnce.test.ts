@@ -70,3 +70,10 @@ it.each([
   expect(cancel).not.toHaveBeenCalled()
   expect(report).toHaveBeenLastCalledWith('')
 })
+
+it('keeps the fields after a save, as a reset would bring back the values from before it', async () => {
+  const { tap } = setup()
+  const update = vi.fn()
+  await tap()!({ result: { type: 'success' }, update })
+  expect(update).toHaveBeenCalledWith({ reset: false })
+})

@@ -4,6 +4,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { MONTHS } from '#lib/care/dates.ts'
+  import SaveForm from '#lib/components/SaveForm.svelte'
   import { focusOn } from '#lib/focusOn.ts'
   import type { PageProps } from './$types'
 
@@ -70,7 +71,7 @@
     </p>
   {/snippet}
 
-  <form method="POST">
+  <SaveForm>
     <p><label>Common name <input name="commonName" value={values.commonName} /></label></p>
     <p>
       <label>
@@ -105,7 +106,7 @@
     </fieldset>
 
     <p><button class="main">Save</button></p>
-  </form>
+  </SaveForm>
 </div>
 
 <style>

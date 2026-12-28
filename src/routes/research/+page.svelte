@@ -5,6 +5,7 @@
   import { onMount } from 'svelte'
   import { resolve } from '$app/paths'
   import { MONTHS } from '#lib/care/dates.ts'
+  import SaveForm from '#lib/components/SaveForm.svelte'
   import { focusOn } from '#lib/focusOn.ts'
   import { speciesPath } from '#lib/speciesPath.ts'
   import type { PageProps } from './$types'
@@ -101,13 +102,13 @@
             </ul>
           </dd>
         </dl>
-        <form method="POST" action="?/approve" enctype="multipart/form-data">
+        <SaveForm action="?/approve" enctype="multipart/form-data">
           <input type="hidden" name="profile" value={JSON.stringify(p)} />
           <input type="hidden" name="others" value={JSON.stringify(form.preview.filter((o) => o !== p))} />
           <input type="hidden" name="errors" value={JSON.stringify(form.errors)} />
           <input type="hidden" name="text" value={form.text} />
           <button class="main">Approve {p.species}</button>
-        </form>
+        </SaveForm>
       </section>
     {/each}
   {/if}
@@ -125,11 +126,11 @@
 
     <h2>2. Paste the whole reply here</h2>
     <!-- multipart, because URL encoding can triple a long reply past the server's size limit -->
-    <form method="POST" action="?/preview" enctype="multipart/form-data">
+    <SaveForm action="?/preview" enctype="multipart/form-data">
       <textarea name="text" required rows="7" cols="70" aria-label="Reply from the AI chat" value={form?.text ?? ''}
       ></textarea>
       <p><button class="main">Show the profiles</button></p>
-    </form>
+    </SaveForm>
 
     <h2>Or type a profile in yourself</h2>
     <ul>
