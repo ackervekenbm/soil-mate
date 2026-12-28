@@ -31,7 +31,7 @@
 <form method="POST" {...attributes} bind:this={element} {@attach enhance(submit)}>
   {@render children?.()}
   <div role="status">
-    {#if slow}<p class="quiet">Saving…</p>{/if}
+    {#if slow}<p class="quiet" {@attach (text) => text.scrollIntoView({ block: 'nearest' })}>Saving…</p>{/if}
   </div>
   {#if problem}
     <p class="notice alert" role="alert" tabindex="-1" {@attach focusOn(problem)}>{problem}</p>

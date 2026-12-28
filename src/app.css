@@ -253,7 +253,7 @@ dl > dd:last-child {
 ul.notice {
   padding-left: 2.25rem;
 }
-.notice a {
+.notice :is(a, .quiet) {
   color: inherit;
 }
 .notice :focus-visible {
