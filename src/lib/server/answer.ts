@@ -66,6 +66,16 @@ function late(p: Plant, s: Profile, today: string): boolean {
   return over >= LATE_MIN_DAYS && over > planned * LATE_SHARE
 }
 
+/** Whether the soil is looked at so soon after the last watering that finding it wet says nothing. */
+function early(p: Plant, s: Profile, today: string): boolean {
+  if (p.lastWatered === null) return false
+  const days = intervalDays(p, s, today)
+  // A check planned with the faster season's interval comes early by itself.
+  if (intervalDays(p, s, p.lastWatered) < days) return true
+  // So does one planned before the plant or its profile was corrected.
+  return daysBetween(p.lastWatered, today) < days
+}
+
 type Given =
   | { a: Exclude<Answer, 'watered' | 'wateredThen'> }
   | { a: 'watered' | 'wateredThen'; shown: Shown }
@@ -100,9 +110,7 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): strin
     case 'stillWet': {
       // Wet soil that was found dry days ago has been watered since, without "Watered" being tapped.
       const forgotten = p.dryOn !== null && p.dryOn < today ? p.dryOn : null
-      // A check planned with the faster season's interval comes early by itself.
-      const early = p.lastWatered !== null && intervalDays(p, s, p.lastWatered) < intervalDays(p, s, today)
-      const teaches = p.lastWatered !== null && !forgotten && !early
+      const teaches = p.lastWatered !== null && !forgotten && !early(p, s, today)
       const learned = teaches ? learn(p, STILL_WET_FACTOR) : p.learned
       const days = intervalDays({ ...p, learned }, s, today)
       const recheck = addDays(today, Math.max(RECHECK_MIN_DAYS, Math.round(days * RECHECK_SHARE)))
@@ -111,7 +119,12 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): strin
       // Asking sooner than one interval after that watering would only find it wet again.
       const due = forgotten && nextCheckAfter(p, s, forgotten)
       if (due && due > nextCheck) nextCheck = due
-      update({ dryOn: null, nextCheck, ...(teaches && { learned, wetStreak: p.wetStreak + 1, dryStreak: 0 }) })
+      update({
+        dryOn: null,
+        nextCheck,
+        ...(p.lastWatered !== null && !forgotten && { dryStreak: 0 }),
+        ...(teaches && { learned, wetStreak: p.wetStreak + 1 }),
+      })
       log(db, p.id, today, given.a)
       return `Don't water it. I'll ask again on ${dayName(nextCheck, today)}.`
     }
