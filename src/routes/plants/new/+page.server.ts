@@ -35,7 +35,10 @@ export const actions = {
     const db = getDb()
     const sent = form.has('key') ? `${form.get('key')} ${JSON.stringify(result.data)}` : null
     const before = sent !== null && added.get(sent)
-    if (before && getPlant(db, before)) redirect(303, resolve('/plants/[id]', { id: String(before) }))
+    if (before && getPlant(db, before)) {
+      if (photo && !(await trySavePhoto(db, before, photo))) return fail(500, { values, errors: [PHOTO_NOT_SAVED] })
+      redirect(303, resolve('/plants/[id]', { id: String(before) }))
+    }
     const id = addPlant(db, result.data, localToday())
     if (sent !== null) added.set(sent, id)
     if (photo && !(await trySavePhoto(db, id, photo))) {

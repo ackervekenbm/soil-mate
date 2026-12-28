@@ -21,7 +21,7 @@ export function saveOnce(report: (problem: string) => void, saved?: () => void):
           report(
             status < 500 && message
               ? `Not saved. ${message}`
-              : 'This may not be saved. Check your connection and try again in a moment.',
+              : 'This may not have been saved. Check your connection and try again.',
           )
         } else {
           await update()

@@ -31,7 +31,7 @@ it('sends a second tap only after the first is answered', async () => {
   expect(tap()).toBeTypeOf('function')
 })
 
-const UNSURE = 'This may not be saved. Check your connection and try again in a moment.'
+const UNSURE = 'This may not have been saved. Check your connection and try again.'
 
 it.each([
   // No connection: SvelteKit makes this one itself. The server may have saved it, and only its answer got lost.
