@@ -168,6 +168,7 @@
   }
   li .quiet {
     display: block;
+    margin-bottom: 0.5rem;
     font-size: 0.95rem;
   }
 </style>
