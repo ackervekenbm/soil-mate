@@ -16,7 +16,7 @@ export function saveOnce(
   slow?: (on: boolean) => void,
 ): SubmitFunction {
   let busy = false
-  return ({ cancel }) => {
+  return ({ cancel, formElement }) => {
     if (busy) return cancel()
     busy = true
     const from = location.pathname
@@ -26,6 +26,8 @@ export function saveOnce(
       try {
         // The user tapped a link meanwhile: `update` would come back here and drop what is typed there.
         if (location.pathname !== from) return
+        // Or left and came back, to a new form at the same address.
+        if (result.type === 'redirect' && !formElement.isConnected) return
         if (result.type === 'error') {
           // No connection is a 500 here too, and then the server may have saved it all the same.
           const { status, message } = result.error

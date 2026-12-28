@@ -21,7 +21,8 @@ function setup() {
   const saved = vi.fn()
   const submit = saveOnce(report, saved)
   const cancel = vi.fn()
-  return { report, saved, cancel, tap: () => submit({ cancel } as unknown as Input) as unknown as Done | undefined }
+  const formElement = { isConnected: true }
+  return { report, saved, cancel, formElement, tap: () => submit({ cancel, formElement } as unknown as Input) as unknown as Done | undefined }
 }
 
 it('sends a second tap only after the first is answered', async () => {
@@ -96,4 +97,15 @@ it('leaves the user where they went during a slow save, and can save again', asy
   expect(update).not.toHaveBeenCalled()
   expect(saved).not.toHaveBeenCalled()
   expect(tap()).toBeTypeOf('function')
+})
+
+it('follows a redirect only from a form that is still on the page', async () => {
+  const { tap, formElement } = setup()
+  const update = vi.fn()
+  await tap()!({ result: { type: 'redirect' }, update })
+  expect(update).toHaveBeenCalledOnce()
+  const done = tap()!
+  formElement.isConnected = false // left, and came back to a new form at the same address
+  await done({ result: { type: 'redirect' }, update })
+  expect(update).toHaveBeenCalledOnce()
 })
