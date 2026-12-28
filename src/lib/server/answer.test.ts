@@ -103,16 +103,18 @@ it('checks later after still wet', () => {
 
 it('learns nothing from soil still wet at a check planned before the species was corrected', () => {
   saveProfile(db, { ...fern, species: 'Testus palm', winterDays: 30 }, TODAY)
-  set("lastWatered = '2026-12-22', nextCheck = '2026-12-31'")
+  set("lastWatered = '2026-12-22', nextCheck = '2026-12-31', dryStreak = 2")
   const values = { ...toValues(plant()), species: 'Testus palm' }
   updatePlant(db, id, parsePlant(values).data!, TODAY)
   expect(plant().nextCheck).toBe(TODAY)
-  give('stillWet')
-  expect(plant()).toMatchObject({ learned: 1, wetStreak: 0, nextCheck: '2027-01-01' })
+  expect(give('stillWet')?.text).not.toMatch(/drying out/)
+  expect(plant()).toMatchObject({ learned: 1, wetStreak: 0, dryStreak: 0, nextCheck: '2027-01-01' })
   give('stillWet', '2027-01-01')
   expect(plant()).toMatchObject({ learned: 1, wetStreak: 0, nextCheck: '2027-01-09' })
-  // A real lesson again once most of the 30 days have passed.
-  give('stillWet', '2027-01-16')
+  give('stillWet', '2027-01-20') // day 29
+  expect(plant()).toMatchObject({ learned: 1, wetStreak: 0 })
+  // A real lesson again once the 30 days have passed.
+  give('stillWet', '2027-01-28')
   expect(plant()).toMatchObject({ learned: 1.15, wetStreak: 1 })
 })
 

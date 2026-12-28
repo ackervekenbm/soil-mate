@@ -18,8 +18,7 @@ const BONE_DRY_FACTOR = 0.85
 const STILL_WET_FACTOR = 1.15
 const RECHECK_SHARE = 0.25
 const RECHECK_MIN_DAYS = 2
-// A soil check is late when it is more than this past the day it was asked for, and early when it is this
-// much before one interval has passed.
+// A soil check is late when it is more than this past the day it was asked for.
 const LATE_SHARE = 0.25
 const LATE_MIN_DAYS = 2
 const ML_MIN = 10
@@ -74,8 +73,7 @@ function early(p: Plant, s: Profile, today: string): boolean {
   // A check planned with the faster season's interval comes early by itself.
   if (intervalDays(p, s, p.lastWatered) < days) return true
   // So does one planned before the plant or its profile was corrected.
-  const under = days - daysBetween(p.lastWatered, today)
-  return under >= LATE_MIN_DAYS && under > days * LATE_SHARE
+  return daysBetween(p.lastWatered, today) < days
 }
 
 type Given =
@@ -121,7 +119,12 @@ function apply(db: Db, p: Plant, s: Profile, given: Given, today: string): strin
       // Asking sooner than one interval after that watering would only find it wet again.
       const due = forgotten && nextCheckAfter(p, s, forgotten)
       if (due && due > nextCheck) nextCheck = due
-      update({ dryOn: null, nextCheck, ...(teaches && { learned, wetStreak: p.wetStreak + 1, dryStreak: 0 }) })
+      update({
+        dryOn: null,
+        nextCheck,
+        ...(p.lastWatered !== null && { dryStreak: 0 }),
+        ...(teaches && { learned, wetStreak: p.wetStreak + 1 }),
+      })
       log(db, p.id, today, given.a)
       return `Don't water it. I'll ask again on ${dayName(nextCheck, today)}.`
     }
