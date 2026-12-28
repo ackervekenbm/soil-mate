@@ -249,9 +249,6 @@ dl > dd:last-child {
   background: var(--alert);
   color: var(--ink);
 }
-ul.notice {
-  padding-left: 2.25rem;
-}
 .notice a {
   color: inherit;
 }

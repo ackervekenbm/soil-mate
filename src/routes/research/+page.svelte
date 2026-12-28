@@ -32,7 +32,7 @@
   <h1>Research</h1>
 
   {#if form?.saved}
-    <p class="notice" role="status">
+    <p class="notice" role="status" tabindex="-1" {@attach focusOn(form.saved)}>
       Saved {form.saved}.
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- speciesPath resolves -->
       <a href={speciesPath(form.saved)}>Edit it</a>
@@ -40,14 +40,17 @@
   {/if}
 
   {#if form?.errors?.length}
-    <ul class="notice alert" role="alert" tabindex="-1" {@attach focusOn(form.errors)}>
-      {#each form.errors as error, i (i)}
-        <li>
-          {#if error.species}<strong>{error.species}</strong>:{/if}
-          {error.message}
-        </li>
-      {/each}
-    </ul>
+    <!-- After a save the focus is on "Saved": the errors left are old news. -->
+    <div class="notice alert" role="alert" tabindex="-1" {@attach focusOn(!form.saved && form.errors)}>
+      <ul>
+        {#each form.errors as error, i (i)}
+          <li>
+            {#if error.species}<strong>{error.species}</strong>:{/if}
+            {error.message}
+          </li>
+        {/each}
+      </ul>
+    </div>
   {/if}
 
   {#if form?.preview?.length}
@@ -162,9 +165,6 @@
   }
   h2:not(:first-of-type) {
     margin-top: 2rem;
-  }
-  li .alone:has(+ .quiet) {
-    padding-bottom: 0;
   }
   li .quiet {
     display: block;

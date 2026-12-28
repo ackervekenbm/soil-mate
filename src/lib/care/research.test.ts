@@ -10,7 +10,7 @@ import type { Profile } from './types.ts'
 const palm: Profile = { ...fern, species: 'Testus palm', commonName: 'Test palm' }
 const wanted = ['Testus fern', 'Testus palm']
 const reply = (...entries: unknown[]) => JSON.stringify(entries, null, 2)
-const NOT_FOUND = "Couldn't find the answer in this text, copy the whole reply"
+const NOT_FOUND = "Couldn't find the answer in this text. Copy the whole reply."
 const DAMAGED = 'The answer looks cut off or damaged. Ask the AI to send the complete JSON again.'
 
 /** The message for a fern whose answer has `change` in it. */

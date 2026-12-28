@@ -30,7 +30,7 @@
   <p><a class="alone" href={resolve('/research')}>Back to research</a></p>
 
   {#if form?.saved}
-    <p class="notice" role="status">Saved.</p>
+    <p class="notice" role="status" tabindex="-1" {@attach focusOn(form.saved)}>Saved.</p>
   {/if}
 
   {#if form?.errors}
