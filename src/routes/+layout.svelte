@@ -2,10 +2,12 @@
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-  import { afterNavigate } from '$app/navigation'
+  import { onMount } from 'svelte'
+  import { afterNavigate, goto } from '$app/navigation'
   import { asset, resolve } from '$app/paths'
-  import { page } from '$app/state'
+  import { navigating, page } from '$app/state'
   import { onOrigin } from '#lib/address.ts'
+  import { today } from '#lib/care/dates.ts'
   import type { LayoutProps } from './$types'
   import '../app.css'
 
@@ -17,9 +19,30 @@
     elsewhere = onOrigin(data.origin, location)
   })
 
+  // A home screen app or a tab can stay open for days. Only pages that show today: anywhere else this
+  // would undo what is typed in a form.
+  // shortcut: a device with a wrong date refreshes every minute; keep the days it tried if that ever matters.
+  const outdated = () => page.data.today && page.data.today !== today(data.timeZone)
+  async function newDay() {
+    if (document.hidden || !outdated()) return
+    // Without the server this would show the error page. The next minute tries again.
+    if (!(await fetch(resolve('/healthz')).catch(() => null))?.ok) return
+    // Meanwhile you may have tapped a link: this must not take you back.
+    if (navigating.to || !outdated()) return
+    // Not `refreshAll`, which keeps yesterday's answer and its Undo on the page.
+    // eslint-disable-next-line svelte/no-navigation-without-resolve -- this same page
+    await goto(page.url.href, { replace: true, reset: false, refreshAll: true })
+  }
+  onMount(() => {
+    const timer = setInterval(newDay, 60_000)
+    return () => clearInterval(timer)
+  })
+
   const current = (...starts: string[]) =>
     starts.some((start) => page.route.id === start || page.route.id?.startsWith(`${start}/`)) ? 'page' : undefined
 </script>
+
+<svelte:document onvisibilitychange={newDay} />
 
 <header>
   <a class="brand" href={resolve('/')}>
