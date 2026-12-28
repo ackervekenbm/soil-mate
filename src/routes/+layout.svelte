@@ -3,10 +3,11 @@
 
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { afterNavigate, refreshAll } from '$app/navigation'
+  import { afterNavigate, goto } from '$app/navigation'
   import { asset, resolve } from '$app/paths'
   import { page } from '$app/state'
   import { onOrigin } from '#lib/address.ts'
+  import { today } from '#lib/care/dates.ts'
   import type { LayoutProps } from './$types'
   import '../app.css'
 
@@ -18,19 +19,16 @@
     elsewhere = onOrigin(data.origin, location)
   })
 
-  // A home screen app or a tab can stay open for days.
-  let shown = new Date().toDateString()
-  afterNavigate(() => {
-    shown = new Date().toDateString()
-  })
+  // A home screen app or a tab can stay open for days. Only pages that show today: anywhere else this
+  // would undo what is typed in a form.
+  const outdated = () => page.data.today && page.data.today !== today(data.timeZone)
   async function newDay() {
-    const now = new Date().toDateString()
-    // Only pages that show today: a refresh would undo what is typed in a form.
-    if (document.hidden || now === shown || !page.data.today) return
-    // A refresh that fails would show the error page, so not before the server answers.
-    if (!(await fetch(resolve('/healthz')).catch(() => null))?.ok) return
-    shown = now
-    await refreshAll()
+    if (document.hidden || !outdated()) return
+    // Without the server this would show the error page. The next minute tries again.
+    if (!(await fetch(resolve('/healthz')).catch(() => null))?.ok || !outdated()) return
+    // Not `refreshAll`, which keeps yesterday's answer and its Undo on the page.
+    // eslint-disable-next-line svelte/no-navigation-without-resolve -- this same page
+    await goto(page.url.href, { replace: true, reset: false, refreshAll: true })
   }
   onMount(() => {
     const timer = setInterval(newDay, 60_000)
