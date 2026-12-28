@@ -59,11 +59,12 @@ export function nextCheckAfter(p: Plant, s: Profile, from: string): string {
  * to today at the soonest. It never moves later.
  */
 export function correctedCheck(old: Plant, oldProfile: Profile, p: Plant, s: Profile, today: string): string | null {
-  const { nextCheck, lastWatered } = p
-  if (nextCheck === null || lastWatered === null) return nextCheck
-  const due = nextCheckAfter(p, s, lastWatered)
+  const { nextCheck } = p
+  if (nextCheck === null) return null
+  const from = p.lastWatered ?? today
+  const due = nextCheckAfter(p, s, from)
   // Not for any other edit: a check postponed by "still wet" or "later" stays.
-  if (due >= nextCheckAfter(old, oldProfile, lastWatered)) return nextCheck
+  if (due >= nextCheckAfter(old, oldProfile, from)) return nextCheck
   const to = due > today ? due : today
   return to < nextCheck ? to : nextCheck
 }

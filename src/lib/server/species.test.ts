@@ -60,7 +60,7 @@ it('does not ask again today about a waiting plant that was watered today', () =
   expect(nextChecks()).toEqual(['2027-01-01', '2026-12-31'])
 })
 
-it('leaves the check date of a never watered plant alone when a profile is edited, and keeps one row per species', () => {
+it('leaves a check that is due already alone when a profile is edited, and keeps one row per species', () => {
   addPlant('Testus fern')
   saveProfile(db, fern, '2026-12-24')
   saveProfile(db, { ...fern, species: 'testus fern', summerDays: 8 }, '2026-12-30')
@@ -86,6 +86,15 @@ it('brings the next check forward when a corrected profile asks for it, never ba
   expect(nextChecks()).toEqual(soon)
   saveProfile(db, { ...fern, winterDays: 30 }, '2026-12-24')
   expect(nextChecks()).toEqual(soon)
+})
+
+it('counts from today for a plant never watered here', () => {
+  saveProfile(db, { ...fern, winterDays: 90 }, '2026-12-01')
+  addPlant('Testus fern', '2026-12-24') // "still wet" on 1 December
+  saveProfile(db, { ...fern, winterDays: 90, tips: 'New tip.' }, '2026-12-01')
+  expect(nextChecks()).toEqual(['2026-12-24'])
+  saveProfile(db, fern, '2026-12-01')
+  expect(nextChecks()).toEqual(['2026-12-10'])
 })
 
 it('leaves a postponed check alone when the edit does not shorten the interval', () => {
