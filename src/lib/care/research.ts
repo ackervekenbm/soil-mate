@@ -7,7 +7,7 @@ import type { Profile } from './types.ts'
 const MAX_ANSWER_BYTES = 200_000
 const MAX_ENTRIES = 500
 const MAX_SCANNED = 5_000_000 // characters read in search of JSON; bounds the work for a hostile paste
-const NOT_FOUND = "Couldn't find the answer in this text, copy the whole reply"
+const NOT_FOUND = "Couldn't find the answer in this text. Copy the whole reply."
 const DAMAGED = 'The answer looks cut off or damaged. Ask the AI to send the complete JSON again.'
 
 const text = (label: string, max: number) => {

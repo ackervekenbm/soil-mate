@@ -5,6 +5,7 @@
   import { onMount } from 'svelte'
   import { resolve } from '$app/paths'
   import { MONTHS } from '#lib/care/dates.ts'
+  import { focusOn } from '#lib/focusOn.ts'
   import { speciesPath } from '#lib/speciesPath.ts'
   import type { PageProps } from './$types'
 
@@ -31,7 +32,7 @@
   <h1>Research</h1>
 
   {#if form?.saved}
-    <p class="notice" role="status">
+    <p class="notice" role="status" tabindex="-1" {@attach focusOn(form.saved)}>
       Saved {form.saved}.
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- speciesPath resolves -->
       <a href={speciesPath(form.saved)}>Edit it</a>
@@ -39,14 +40,17 @@
   {/if}
 
   {#if form?.errors?.length}
-    <ul class="notice alert" role="alert">
-      {#each form.errors as error, i (i)}
-        <li>
-          {#if error.species}<strong>{error.species}</strong>:{/if}
-          {error.message}
-        </li>
-      {/each}
-    </ul>
+    <!-- After a save the focus is on "Saved": the errors left are old news. -->
+    <div class="notice alert" role="alert" tabindex="-1" {@attach focusOn(!form.saved && form.errors)}>
+      <ul>
+        {#each form.errors as error, i (i)}
+          <li>
+            {#if error.species}<strong>{error.species}</strong>:{/if}
+            {error.message}
+          </li>
+        {/each}
+      </ul>
+    </div>
   {/if}
 
   {#if form?.preview?.length}
@@ -138,7 +142,10 @@
     </ul>
   {/snippet}
 
-  {#if !data.wanted.length}
+  {#if !data.plants}
+    <p>Here you look up what your plants need. Add a plant first.</p>
+    <p><a class="button main" href={resolve('/plants/new')}>Add your first plant</a></p>
+  {:else if !data.wanted.length}
     <p>Every species has a profile, so every plant has a schedule.</p>
     <p><a class="button main" href={resolve('/')}>See what needs a look today</a></p>
   {:else if form?.preview?.length}
@@ -159,11 +166,9 @@
   h2:not(:first-of-type) {
     margin-top: 2rem;
   }
-  li .alone {
-    padding-bottom: 0;
-  }
   li .quiet {
     display: block;
+    margin-bottom: 0.5rem;
     font-size: 0.95rem;
   }
 </style>
